@@ -1,0 +1,61 @@
+# Install and verify diagnostic tools (curl, htop, net-tools) in every running
+# application container.
+#
+#   ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
+#
+# Idempotent: tools are only installed when missing, so a second run reports
+# changed=0. The images are minimal (Alpine / Debian slim, some without Python),
+# so the playbook uses the raw module and each container's own package manager.
+- name: Install and verify diagnostic tools in all application containers
+  hosts: app_containers
+  gather_facts: false
+
+  vars:
+    diagnostic_tools: [curl, htop, netstat]
+    packages:
+      apt: [curl, htop, net-tools]
+      apk: [curl, htop, net-tools]
+
+  tasks:
+    - name: Check which diagnostic tools are missing
+      ansible.builtin.raw: >-
+        for t in {{ diagnostic_tools | join(' ') }}; do
+        command -v "$t" >/dev/null 2>&1 || echo "MISSING:$t"; done; true
+      register: tool_check
+      changed_when: false
+
+    - name: Install missing tools (Debian-based containers)
+      ansible.builtin.raw: >-
+        apt-get update -qq &&
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends
+        {{ packages.apt | join(' ') }}
+      when:
+        - pkg_manager == 'apt'
+        - "'MISSING:' in tool_check.stdout"
+
+    - name: Install missing tools (Alpine-based containers)
+      ansible.builtin.raw: apk add --no-cache {{ packages.apk | join(' ') }}
+      when:
+        - pkg_manager == 'apk'
+        - "'MISSING:' in tool_check.stdout"
+
+    - name: Verify the tools work in each container
+      ansible.builtin.raw: >-
+        echo "container: $(hostname)";
+        curl --version | head -n 1;
+        htop --version | head -n 1;
+        netstat --version 2>&1 | head -n 1
+      register: tool_versions
+      changed_when: false
+
+    - name: Report installed versions
+      ansible.builtin.debug:
+        msg: "{{ tool_versions.stdout_lines }}"
+
+    - name: Verify the service inside the container still answers
+      ansible.builtin.raw: >-
+        curl -fsS -o /dev/null -w '%{http_code}'
+        http://127.0.0.1:{{ '5001' if inventory_hostname == 'virality-ml-service' else '80' }}/{{ 'health' if inventory_hostname != 'virality-frontend' else '' }}
+      register: service_check
+      changed_when: false
+      failed_when: service_check.stdout | trim != '200'
