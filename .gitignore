@@ -1,0 +1,31 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+catboost_info/
+
+# PHP
+backend-php/vendor/
+backend-php/var/*
+!backend-php/var/.gitkeep
+tools/composer.phar
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+backend-php/.env
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log
+logs/

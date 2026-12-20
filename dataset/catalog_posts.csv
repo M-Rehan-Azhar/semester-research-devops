@@ -1,0 +1,301 @@
+post_id,platform,hour_of_day,day_of_week,followers,account_age_days,verified,topic,language,content_length,media_type,num_hashtags,sentiment_category,sentiment_positive,sentiment_negative,sentiment_neutral,toxicity_score,location,y_reach,y_rav
+1,Twitter,19,0,3497,725,0,Education,French,229,Text,5,Neutral,0.1,0.159,0.741,8.8,Asia,1,1
+2,Instagram,16,6,3757,2657,0,Entertainment,German,89,Video,2,Negative,0.128,0.872,0.0,100.0,North America,0,0
+3,Twitter,18,5,25,3234,0,Politics,English,76,Text,3,Positive,0.696,0.079,0.225,4.0,Asia,0,1
+4,Instagram,21,5,74,3418,0,Finance,English,130,Video,6,Positive,0.781,0.097,0.122,0.0,Europe,0,0
+5,YouTube,10,5,1532,1524,0,Technology,Portuguese,230,Text,0,Neutral,0.215,0.222,0.563,3.4,Asia,1,1
+6,YouTube,21,5,41,735,0,Climate,Portuguese,286,Text,1,Positive,0.745,0.044,0.211,1.2,Europe,0,0
+7,Instagram,19,3,712,383,0,Fashion,Spanish,21,Text,1,Positive,0.7,0.051,0.249,0.0,North America,1,1
+8,YouTube,15,3,25293,759,0,Travel,English,217,Image,5,Positive,0.819,0.127,0.054,0.0,South America,1,0
+9,Twitter,19,6,274,561,0,Fashion,English,273,Text,1,Neutral,0.117,0.117,0.766,10.0,North America,0,0
+10,Instagram,13,2,1342,281,0,Fashion,English,172,Image,2,Positive,0.784,0.145,0.071,12.8,Europe,0,0
+11,Twitter,19,3,2562,2256,0,Health,English,265,Video,0,Positive,0.727,0.117,0.156,0.0,North America,0,0
+12,YouTube,18,2,215,2704,0,Education,Hindi,299,Text,1,Positive,0.863,0.059,0.078,12.0,North America,0,0
+13,YouTube,19,1,1103,2880,0,Health,English,214,Text,2,Neutral,0.219,0.072,0.709,6.0,Europe,0,0
+14,Reddit,19,0,455,3399,0,Sports,Portuguese,111,Image,1,Neutral,0.268,0.0,0.732,0.0,South America,0,0
+15,Twitter,20,3,5006,2591,0,Finance,English,250,Text,2,Positive,0.919,0.081,0.0,0.0,Asia,0,0
+16,Instagram,15,0,123,3475,0,Finance,Japanese,136,Video,1,Negative,0.063,0.782,0.155,45.9,North America,0,0
+17,Twitter,20,2,194,1156,0,Politics,Arabic,190,Image,1,Neutral,0.136,0.07,0.794,7.4,Europe,0,1
+18,Instagram,20,4,301,1800,0,Entertainment,Spanish,135,Video,1,Negative,0.09,0.805,0.105,84.9,Asia,0,0
+19,Facebook,17,5,7832,433,0,Climate,English,228,Text,4,Neutral,0.168,0.236,0.596,23.2,South America,0,0
+20,YouTube,12,5,111,1403,0,Technology,English,182,Video,1,Positive,0.949,0.043,0.008,20.5,North America,0,0
+21,Instagram,15,1,11715,2492,0,Fashion,English,116,Image,1,Positive,0.783,0.06,0.157,15.9,Europe,1,0
+22,Twitter,18,0,78,881,0,Business,Spanish,191,Text,0,Positive,0.762,0.118,0.12,0.0,North America,0,0
+23,Reddit,9,2,842,2262,0,Technology,English,374,Image,2,Positive,0.947,0.011,0.042,0.0,Europe,0,1
+24,YouTube,8,6,2406,2255,0,Food,Japanese,202,Image,6,Negative,0.137,0.772,0.091,79.0,Europe,1,1
+25,Reddit,21,6,6981,3110,0,Education,English,382,Video,0,Negative,0.028,0.917,0.055,83.4,North America,0,0
+26,Twitter,16,1,24,284,0,AI/ML,French,150,Video,0,Positive,0.78,0.132,0.088,0.0,Europe,0,1
+27,Reddit,17,5,3,676,0,Business,English,63,Image,2,Negative,0.054,0.632,0.314,80.0,Asia,0,0
+28,Reddit,9,3,503,137,0,Entertainment,English,332,Video,1,Negative,0.078,0.672,0.25,45.0,North America,0,0
+29,Twitter,20,0,783,103,0,Politics,English,144,Image,1,Neutral,0.252,0.0,0.748,0.0,Asia,0,0
+30,Reddit,16,3,22,1953,0,AI/ML,Spanish,306,Video,2,Positive,0.656,0.069,0.275,17.8,North America,0,0
+31,Twitter,15,6,619,789,0,Climate,English,132,Video,5,Negative,0.104,0.896,0.0,79.2,North America,0,0
+32,Twitter,15,2,42,1643,0,Climate,English,209,Text,1,Negative,0.061,0.639,0.3,66.7,Asia,0,0
+33,YouTube,15,0,2901,3314,0,Finance,English,144,Link,1,Positive,0.881,0.068,0.051,12.9,Asia,0,0
+34,Reddit,15,6,2568,3463,0,Technology,English,332,Image,2,Neutral,0.188,0.128,0.684,24.0,North America,0,0
+35,Twitter,19,0,1254,752,0,Food,English,49,Link,0,Neutral,0.118,0.091,0.791,1.9,North America,0,0
+36,Instagram,13,5,1114,1831,0,Climate,German,113,Image,2,Neutral,0.169,0.023,0.808,0.0,Europe,0,0
+37,Twitter,7,0,98,1928,0,Entertainment,English,107,Poll,1,Neutral,0.221,0.157,0.622,0.0,Asia,0,1
+38,Twitter,12,2,116,859,0,Entertainment,Spanish,164,Link,0,Positive,0.636,0.097,0.267,24.3,Europe,1,1
+39,TikTok,21,0,15,346,0,Gaming,English,141,Image,0,Positive,0.605,0.144,0.251,2.6,Europe,0,0
+40,Twitter,19,0,4,2710,0,Climate,English,208,Video,0,Positive,0.626,0.024,0.35,0.0,North America,0,0
+41,Reddit,20,0,465,985,0,Business,French,246,Image,3,Positive,0.658,0.047,0.295,5.0,North America,0,1
+42,Reddit,23,3,20,1479,0,Food,Chinese,187,Text,1,Positive,0.729,0.148,0.123,34.1,Asia,0,0
+43,Instagram,13,6,1914,2671,0,Finance,English,78,Poll,2,Neutral,0.217,0.059,0.724,0.0,Asia,1,1
+44,Twitter,14,6,57,2366,0,Travel,English,103,Text,4,Positive,0.875,0.113,0.012,6.2,North America,0,1
+45,YouTube,22,4,11469,1061,0,Business,English,97,Text,2,Negative,0.103,0.707,0.19,63.7,Asia,1,1
+46,Reddit,18,0,357,2677,0,Business,English,341,Image,2,Positive,0.904,0.041,0.055,0.0,North America,0,0
+47,YouTube,14,1,9092,1143,0,Travel,German,36,Video,1,Positive,0.716,0.102,0.182,31.3,North America,1,1
+48,Reddit,19,6,440,2802,0,Sports,Portuguese,226,Text,3,Positive,0.648,0.108,0.244,14.1,North America,1,1
+49,Twitter,14,0,51297,776,0,Climate,Portuguese,202,Poll,0,Positive,0.668,0.02,0.312,0.0,North America,1,0
+50,Twitter,13,0,97,891,0,Travel,Portuguese,247,Poll,3,Positive,0.625,0.138,0.237,13.3,Asia,0,0
+51,Twitter,13,5,108,2166,0,Health,Spanish,37,Poll,3,Negative,0.127,0.767,0.106,53.1,South America,0,0
+52,TikTok,21,2,7342,746,0,Entertainment,Portuguese,127,Video,3,Positive,0.645,0.04,0.315,0.0,Europe,1,1
+53,YouTube,16,1,4841,2717,0,Health,Japanese,205,Poll,6,Positive,0.687,0.09,0.223,0.0,Europe,0,0
+54,TikTok,8,0,600,3147,0,Technology,English,39,Text,3,Positive,0.732,0.129,0.139,7.3,Asia,1,1
+55,Twitter,16,2,2102,2818,0,Gaming,French,146,Link,4,Positive,0.923,0.077,0.0,4.9,Europe,1,0
+56,Instagram,16,2,4708,1194,0,Health,English,220,Poll,1,Negative,0.13,0.87,0.0,60.5,Asia,1,0
+57,Twitter,18,6,2,3038,0,Finance,French,59,Video,3,Positive,0.728,0.042,0.23,34.7,Africa,0,0
+58,Twitter,15,4,78284,2277,0,Gaming,Spanish,165,Text,7,Positive,0.872,0.128,0.0,6.7,Europe,1,0
+59,Facebook,20,4,565,3483,0,Technology,English,235,Image,1,Positive,0.618,0.141,0.241,7.9,Europe,0,0
+60,Instagram,20,4,631,1783,0,Finance,English,19,Text,3,Positive,0.91,0.09,0.0,0.0,Europe,0,0
+61,YouTube,19,3,259,399,0,Fashion,Hindi,164,Poll,2,Neutral,0.207,0.112,0.681,0.0,Asia,0,0
+62,Reddit,10,4,186,114,0,Sports,English,245,Text,1,Positive,0.656,0.065,0.279,7.7,Europe,0,0
+63,Twitter,18,1,2895,2566,0,Politics,English,39,Text,1,Positive,0.923,0.024,0.053,0.0,Europe,0,0
+64,Twitter,11,0,5283,3539,0,Business,German,110,Video,1,Positive,0.887,0.113,0.0,0.0,Asia,0,0
+65,Reddit,17,2,1481,718,0,AI/ML,Arabic,38,Link,2,Negative,0.102,0.875,0.023,58.3,Europe,0,0
+66,Facebook,16,6,103,3021,0,Technology,English,368,Link,0,Negative,0.134,0.814,0.052,66.5,Europe,0,1
+67,Twitter,16,4,20558,2855,0,Technology,Spanish,259,Link,1,Positive,0.753,0.123,0.124,19.9,North America,1,0
+68,Twitter,18,3,119,1187,0,Food,Spanish,122,Image,5,Positive,0.865,0.097,0.038,7.7,Europe,0,0
+69,Reddit,21,4,41,432,0,AI/ML,Portuguese,442,Image,2,Positive,0.664,0.09,0.246,0.0,North America,0,0
+70,Twitter,13,3,219,1872,0,Sports,Korean,267,Text,4,Positive,0.876,0.082,0.042,31.5,Asia,1,1
+71,YouTube,14,5,221227,1011,0,Travel,English,133,Text,1,Positive,0.76,0.107,0.133,15.4,Asia,1,0
+72,Reddit,16,1,1253,2659,0,Business,English,303,Text,1,Neutral,0.256,0.224,0.52,31.5,North America,0,0
+73,YouTube,18,6,2009,3450,0,Entertainment,English,171,Poll,1,Positive,0.863,0.088,0.049,8.6,Asia,0,0
+74,Instagram,20,1,43,1407,0,Science,German,81,Text,3,Positive,0.712,0.03,0.258,11.6,Asia,0,0
+75,YouTube,15,2,367,77,0,Health,English,191,Image,4,Positive,0.862,0.138,0.0,11.1,North America,0,0
+76,Reddit,14,2,518,1135,0,Business,English,85,Text,3,Neutral,0.261,0.0,0.739,19.5,North America,0,0
+77,Instagram,21,0,427,1591,0,Business,English,218,Link,3,Positive,0.836,0.143,0.021,6.1,North America,0,0
+78,YouTube,21,3,722,2840,0,Gaming,Spanish,247,Text,1,Negative,0.111,0.874,0.015,56.3,Unknown,1,1
+79,Facebook,14,6,2424,2822,0,Health,English,121,Link,1,Positive,0.845,0.146,0.009,15.1,North America,0,0
+80,YouTube,11,2,525313,3432,1,Food,English,44,Image,1,Positive,0.761,0.028,0.211,2.9,Asia,1,0
+81,Reddit,16,2,640,1312,0,Sports,English,207,Image,1,Neutral,0.099,0.084,0.817,23.3,Europe,1,1
+82,Instagram,21,5,44019,328,0,Technology,English,126,Text,0,Positive,0.82,0.145,0.035,5.1,South America,1,0
+83,Twitter,17,5,69,2850,0,Gaming,Spanish,224,Image,2,Positive,0.747,0.13,0.123,0.0,North America,0,0
+84,Reddit,19,5,391,1895,0,Entertainment,Arabic,274,Text,3,Negative,0.065,0.935,0.0,74.6,North America,0,1
+85,Instagram,18,1,10504,2469,0,Travel,English,64,Image,5,Positive,0.609,0.087,0.304,11.0,North America,0,0
+86,Twitter,19,1,4,2144,0,Sports,English,229,Text,1,Neutral,0.077,0.222,0.701,0.0,North America,0,0
+87,Reddit,17,1,3121,3594,0,Gaming,English,119,Image,3,Negative,0.068,0.611,0.321,60.7,Africa,0,0
+88,TikTok,20,2,729,1288,0,Technology,English,78,Text,1,Negative,0.054,0.8,0.146,55.2,North America,0,0
+89,Twitter,15,1,225,2879,0,AI/ML,French,116,Text,3,Neutral,0.156,0.201,0.643,5.8,Asia,0,0
+90,YouTube,14,5,193,2969,0,Finance,Hindi,177,Image,1,Negative,0.12,0.724,0.156,75.5,Unknown,0,0
+91,TikTok,11,2,1169,1394,0,Entertainment,Hindi,107,Video,1,Positive,0.611,0.14,0.249,3.9,North America,0,0
+92,Twitter,22,3,3577,3463,0,Politics,English,238,Text,2,Neutral,0.247,0.0,0.753,0.0,Asia,1,0
+93,Twitter,20,6,561,2571,0,Education,English,106,Video,6,Positive,0.844,0.141,0.015,7.4,Oceania,0,0
+94,Reddit,16,4,2784,3634,0,Sports,Spanish,435,Text,3,Neutral,0.113,0.076,0.811,26.3,North America,1,1
+95,Instagram,18,0,13849,1172,0,AI/ML,English,121,Text,2,Positive,0.938,0.015,0.047,20.5,North America,0,0
+96,TikTok,21,6,1307,3561,0,Climate,English,102,Image,5,Positive,0.89,0.11,0.0,0.0,Asia,0,0
+97,Twitter,22,2,69,2172,0,Fashion,English,225,Text,2,Positive,0.604,0.105,0.291,10.6,North America,0,0
+98,Twitter,18,1,328320,2640,0,Fashion,English,201,Text,4,Positive,0.651,0.103,0.246,0.0,Asia,1,1
+99,Twitter,6,5,13293,3166,0,Sports,English,209,Link,2,Positive,0.721,0.019,0.26,32.2,South America,0,0
+100,YouTube,19,2,583544,1026,1,Entertainment,Spanish,138,Video,3,Positive,0.672,0.045,0.283,10.3,South America,1,1
+101,Twitter,21,4,70866,1065,1,Business,English,77,Image,4,Positive,0.874,0.051,0.075,16.1,Asia,0,0
+102,Instagram,16,1,50,3600,0,AI/ML,French,115,Poll,4,Positive,0.704,0.138,0.158,22.0,Asia,0,0
+103,Instagram,17,1,1048,641,0,Food,English,144,Text,3,Positive,0.856,0.095,0.049,0.0,Unknown,0,0
+104,Twitter,14,0,609,1466,0,Travel,English,20,Link,1,Positive,0.897,0.064,0.039,0.0,Unknown,0,0
+105,Reddit,13,3,575,349,0,Business,English,201,Poll,3,Positive,0.697,0.022,0.281,0.9,North America,0,0
+106,TikTok,21,3,147,892,0,Fashion,English,79,Text,3,Neutral,0.165,0.195,0.64,17.0,Europe,0,1
+107,Twitter,15,3,945,590,0,Education,Portuguese,27,Video,3,Neutral,0.23,0.277,0.492,14.4,North America,0,0
+108,YouTube,18,2,169158,2728,0,Fashion,Spanish,201,Image,3,Positive,0.626,0.105,0.269,11.9,Europe,1,0
+109,Reddit,18,1,33,3087,0,Gaming,English,457,Link,0,Neutral,0.168,0.196,0.636,11.7,Europe,0,0
+110,Twitter,19,0,1646292,432,0,Gaming,English,245,Video,1,Positive,0.694,0.014,0.292,10.0,North America,1,1
+111,Reddit,15,4,975,2896,0,Sports,English,270,Text,2,Positive,0.912,0.062,0.026,12.7,South America,0,0
+112,Instagram,14,1,9,3262,0,Technology,English,148,Image,1,Positive,0.637,0.027,0.336,0.0,Asia,0,0
+113,Twitter,11,4,23,697,0,Travel,English,204,Image,1,Positive,0.662,0.072,0.266,8.1,North America,0,0
+114,Reddit,14,0,3486,1535,0,Business,English,147,Text,3,Positive,0.842,0.125,0.033,0.0,Europe,1,1
+115,Twitter,19,6,2815,1333,0,Climate,English,10,Text,3,Neutral,0.152,0.13,0.718,0.0,North America,0,0
+116,Reddit,20,5,16,571,0,Travel,Spanish,207,Video,3,Negative,0.046,0.802,0.152,55.6,North America,0,0
+117,Reddit,13,5,1815,1743,0,Technology,Korean,70,Text,2,Negative,0.119,0.744,0.137,43.3,North America,0,0
+118,Instagram,18,1,434,1022,0,AI/ML,English,38,Image,2,Positive,0.886,0.09,0.024,3.4,Europe,0,0
+119,TikTok,17,4,28495,684,0,Business,English,68,Image,1,Neutral,0.187,0.098,0.715,0.0,Asia,0,0
+120,YouTube,17,6,60623,752,1,Sports,Portuguese,127,Link,3,Neutral,0.055,0.278,0.667,42.3,North America,0,0
+121,Twitter,18,1,33,2540,0,Climate,English,93,Poll,3,Neutral,0.114,0.111,0.775,0.0,Europe,0,0
+122,Reddit,21,1,2249,3264,0,Fashion,English,447,Link,0,Positive,0.908,0.07,0.022,0.0,Europe,0,0
+123,Twitter,19,0,54,2764,0,Health,English,107,Video,1,Negative,0.027,0.666,0.307,75.2,Unknown,0,0
+124,YouTube,13,1,207,1181,0,Technology,Japanese,196,Image,1,Negative,0.017,0.821,0.162,54.6,North America,0,1
+125,YouTube,18,6,5,2739,0,Finance,Portuguese,235,Video,2,Positive,0.615,0.077,0.308,0.0,Europe,0,0
+126,Twitter,14,4,1208,1248,0,Health,German,158,Image,5,Negative,0.041,0.819,0.14,57.8,Asia,0,0
+127,Twitter,16,0,6,869,0,AI/ML,English,139,Image,2,Neutral,0.063,0.134,0.803,24.3,South America,0,0
+128,Twitter,18,4,525,1689,0,Gaming,Portuguese,163,Link,2,Neutral,0.203,0.028,0.769,33.4,North America,0,0
+129,YouTube,18,1,291,2145,0,Travel,English,184,Text,3,Positive,0.761,0.076,0.163,4.2,North America,0,1
+130,Instagram,18,2,105,3255,0,Fashion,English,105,Video,1,Positive,0.642,0.138,0.22,23.5,Europe,0,1
+131,YouTube,18,1,169,1215,0,Health,English,143,Text,0,Negative,0.148,0.616,0.236,32.6,Europe,0,0
+132,Twitter,16,1,26,745,0,Gaming,Spanish,20,Image,2,Positive,0.827,0.064,0.109,16.5,North America,0,0
+133,Reddit,17,5,24,1927,0,Education,English,355,Text,1,Neutral,0.28,0.0,0.72,16.6,Africa,0,1
+134,YouTube,15,6,142,3401,0,Food,English,115,Text,0,Neutral,0.233,0.106,0.661,15.6,Asia,0,0
+135,Facebook,20,2,146,129,0,Health,English,278,Image,0,Neutral,0.291,0.0,0.709,10.2,Europe,1,1
+136,Reddit,15,1,2158,1715,0,Health,Korean,47,Link,2,Negative,0.055,0.692,0.253,47.4,North America,0,0
+137,Reddit,5,1,2758,2455,0,Education,English,131,Image,1,Neutral,0.196,0.0,0.804,0.0,Asia,1,0
+138,Twitter,18,0,113,3455,0,Politics,English,136,Text,4,Positive,0.874,0.126,0.0,0.5,Asia,0,1
+139,TikTok,12,2,0,2668,0,Food,English,10,Video,3,Negative,0.02,0.887,0.093,49.0,Europe,0,0
+140,YouTube,20,2,1922,559,0,Finance,Spanish,20,Text,5,Positive,0.661,0.024,0.315,13.4,South America,0,0
+141,YouTube,12,2,131,2961,0,AI/ML,French,259,Video,1,Positive,0.676,0.079,0.245,0.0,North America,0,0
+142,Twitter,16,4,8887,2556,0,Politics,Spanish,241,Text,3,Neutral,0.168,0.186,0.646,28.7,Asia,0,0
+143,YouTube,10,0,103,2504,0,Climate,English,102,Image,4,Negative,0.078,0.633,0.289,57.9,North America,0,0
+144,YouTube,22,3,139,2931,0,Entertainment,Spanish,31,Text,1,Neutral,0.166,0.269,0.565,20.7,Europe,0,0
+145,Reddit,22,5,88,1482,0,Business,English,149,Image,3,Negative,0.137,0.612,0.251,42.6,Asia,0,0
+146,Instagram,13,4,716,2310,0,Food,English,141,Text,1,Positive,0.607,0.087,0.306,0.0,Asia,0,0
+147,Reddit,16,2,26,457,0,Politics,English,238,Text,2,Negative,0.022,0.894,0.084,62.0,Asia,0,0
+148,Twitter,20,0,4043,214,0,AI/ML,Portuguese,109,Video,0,Positive,0.936,0.017,0.047,9.7,Europe,0,0
+149,YouTube,20,2,24,2941,0,Politics,English,268,Link,0,Positive,0.656,0.018,0.326,0.0,Asia,0,0
+150,Reddit,13,0,381,2261,0,Health,Spanish,141,Text,2,Neutral,0.116,0.055,0.829,0.0,North America,0,0
+151,Reddit,13,1,41,3587,0,Food,English,91,Text,1,Neutral,0.264,0.213,0.523,1.6,Asia,0,1
+152,Twitter,19,2,201,2906,0,Finance,English,12,Poll,5,Neutral,0.229,0.25,0.521,0.7,North America,0,0
+153,Twitter,11,3,259,3462,0,Technology,Spanish,56,Image,1,Negative,0.052,0.749,0.199,61.8,North America,0,0
+154,Twitter,20,2,71,1466,0,Sports,German,89,Image,1,Negative,0.081,0.864,0.055,69.7,Asia,0,0
+155,Twitter,18,3,9791,1714,0,Finance,English,139,Image,1,Neutral,0.105,0.177,0.718,28.1,Asia,1,1
+156,Reddit,9,1,17,3223,0,Fashion,French,192,Link,0,Positive,0.773,0.078,0.149,0.0,South America,0,1
+157,Reddit,9,0,137,319,0,Technology,Arabic,385,Video,1,Negative,0.137,0.808,0.055,38.2,North America,0,1
+158,Twitter,23,5,244,333,0,Gaming,Korean,246,Video,4,Neutral,0.172,0.113,0.715,34.6,Unknown,0,0
+159,TikTok,15,0,436,3309,0,Fashion,English,22,Text,2,Neutral,0.051,0.234,0.715,39.1,Asia,0,0
+160,Reddit,22,1,137,3377,0,Science,Arabic,451,Text,1,Neutral,0.242,0.234,0.524,31.3,North America,1,1
+161,Reddit,13,2,37,3648,0,Finance,Hindi,272,Image,1,Neutral,0.094,0.108,0.798,51.5,Asia,0,0
+162,Twitter,19,5,87,3040,0,Entertainment,Spanish,189,Text,1,Negative,0.117,0.883,0.0,71.9,Asia,0,0
+163,Reddit,18,5,29732,3358,0,Health,English,203,Text,3,Positive,0.8,0.105,0.095,10.7,North America,1,0
+164,Reddit,21,4,10,1722,0,Technology,Arabic,424,Text,5,Positive,0.834,0.131,0.035,0.0,Asia,0,1
+165,Reddit,11,0,151,199,0,Climate,English,49,Video,0,Positive,0.669,0.046,0.285,0.0,North America,0,0
+166,Twitter,10,1,1865,1413,0,Education,Hindi,166,Video,4,Positive,0.85,0.072,0.078,31.2,North America,0,0
+167,Instagram,23,4,672,894,0,Business,English,26,Link,2,Neutral,0.268,0.0,0.732,0.0,Europe,0,0
+168,Twitter,16,1,786,1656,0,Health,English,137,Image,2,Neutral,0.226,0.208,0.566,21.2,South America,0,0
+169,TikTok,10,1,146,1457,0,Technology,English,187,Text,0,Positive,0.813,0.101,0.086,0.0,Europe,0,0
+170,Instagram,19,3,2258,2482,0,Fashion,English,57,Image,4,Negative,0.032,0.69,0.278,63.0,Europe,0,0
+171,Instagram,22,3,1077,693,0,Food,Hindi,100,Link,0,Neutral,0.254,0.143,0.603,14.3,Europe,0,0
+172,Instagram,9,2,905,3321,0,Sports,English,282,Poll,1,Negative,0.127,0.784,0.089,87.6,North America,0,0
+173,Twitter,17,4,1485,951,0,Politics,English,230,Text,3,Positive,0.779,0.015,0.206,0.0,Europe,0,0
+174,Twitter,7,1,2289,496,0,Sports,English,211,Video,5,Neutral,0.18,0.038,0.782,11.2,North America,0,0
+175,Twitter,15,0,569,1417,0,Sports,Portuguese,136,Link,1,Neutral,0.198,0.258,0.544,24.0,South America,1,1
+176,YouTube,14,0,257,1573,0,Business,Portuguese,262,Video,3,Negative,0.143,0.774,0.083,97.3,Asia,0,0
+177,Twitter,13,2,16,508,0,Education,English,28,Video,2,Positive,0.833,0.149,0.018,30.7,Africa,0,0
+178,Reddit,19,5,2862,140,0,Entertainment,Japanese,322,Text,0,Positive,0.83,0.103,0.067,0.0,Unknown,1,0
+179,Twitter,20,3,270,1029,0,Sports,Portuguese,38,Text,4,Negative,0.082,0.918,0.0,64.5,North America,0,0
+180,YouTube,12,6,10846,284,0,Climate,Japanese,209,Video,4,Positive,0.866,0.102,0.032,0.0,North America,1,0
+181,TikTok,18,4,3405,1726,0,Travel,Portuguese,71,Text,2,Negative,0.082,0.917,0.001,72.1,South America,0,0
+182,Reddit,18,4,12,3428,0,Fashion,English,440,Video,4,Negative,0.12,0.704,0.176,57.1,Oceania,0,0
+183,Twitter,22,0,138,842,0,Technology,French,62,Image,3,Positive,0.877,0.056,0.067,0.0,Europe,0,0
+184,Twitter,19,1,4514,1413,0,Gaming,English,91,Text,3,Negative,0.041,0.761,0.198,68.3,Asia,1,1
+185,Instagram,19,5,943,2350,0,Health,English,45,Poll,3,Positive,0.833,0.118,0.049,27.8,Asia,0,0
+186,Twitter,17,5,23706,1080,0,Business,Spanish,149,Text,3,Positive,0.794,0.066,0.14,19.3,North America,1,1
+187,Reddit,18,0,808,3354,0,Health,Spanish,218,Link,4,Positive,0.836,0.147,0.017,0.0,Europe,0,0
+188,Twitter,15,4,52,2254,0,Gaming,English,58,Text,1,Neutral,0.222,0.202,0.576,15.9,Europe,0,0
+189,Facebook,20,4,3533,2825,0,Technology,Korean,141,Image,2,Neutral,0.258,0.0,0.742,0.0,Unknown,0,0
+190,Instagram,20,4,456,2224,0,Health,English,27,Text,2,Neutral,0.082,0.248,0.67,8.1,Europe,0,0
+191,Reddit,13,0,41,2599,0,AI/ML,Chinese,162,Image,3,Neutral,0.269,0.113,0.618,11.7,North America,0,0
+192,Instagram,18,6,56998,3008,0,Education,English,74,Image,1,Positive,0.765,0.074,0.161,0.0,Asia,0,0
+193,Reddit,17,3,114,2414,0,Education,Chinese,361,Poll,1,Negative,0.069,0.9,0.031,76.8,North America,0,0
+194,Twitter,21,4,6,1716,0,Gaming,Spanish,51,Video,2,Neutral,0.214,0.163,0.623,4.0,Europe,0,0
+195,Instagram,16,3,655,3154,0,Travel,Spanish,134,Text,6,Negative,0.061,0.854,0.085,71.2,North America,0,0
+196,Twitter,11,5,102,2053,0,Business,English,182,Link,5,Positive,0.728,0.049,0.223,1.7,North America,0,0
+197,TikTok,15,5,476,2314,0,Travel,English,133,Link,1,Neutral,0.208,0.01,0.782,14.3,Asia,0,1
+198,Facebook,13,1,8598,1983,0,Health,English,150,Video,3,Neutral,0.12,0.272,0.608,14.1,Asia,0,0
+199,Twitter,19,1,3757,1432,0,Education,English,27,Image,1,Neutral,0.05,0.113,0.837,22.0,Asia,1,1
+200,Reddit,9,0,527,1247,0,Finance,English,346,Video,2,Neutral,0.138,0.14,0.722,0.0,Asia,0,1
+201,Twitter,21,1,68,1192,0,Climate,English,144,Text,2,Positive,0.729,0.038,0.233,0.0,North America,0,0
+202,Twitter,16,0,53905,2267,1,Fashion,English,180,Text,4,Positive,0.887,0.113,0.0,20.7,Oceania,0,0
+203,Twitter,20,1,1636,1445,0,Sports,English,198,Image,2,Positive,0.909,0.091,0.0,4.8,Oceania,0,0
+204,Twitter,18,6,53,408,0,Entertainment,Portuguese,191,Video,3,Positive,0.806,0.119,0.075,43.0,Asia,0,0
+205,Twitter,20,0,247,1023,0,Business,English,106,Image,0,Negative,0.118,0.882,0.0,61.0,North America,0,0
+206,Twitter,9,1,736,2734,0,Entertainment,Korean,17,Image,1,Positive,0.871,0.043,0.086,15.6,North America,0,0
+207,Reddit,11,1,44,2649,0,Travel,Hindi,339,Text,2,Positive,0.874,0.126,0.0,33.9,North America,0,0
+208,Twitter,17,1,285,737,0,Finance,English,34,Poll,4,Positive,0.904,0.096,0.0,3.6,Europe,0,1
+209,Twitter,14,5,2,460,0,Food,English,168,Image,4,Neutral,0.117,0.121,0.762,0.0,North America,0,0
+210,Reddit,15,3,72,1167,0,AI/ML,English,312,Video,2,Neutral,0.277,0.203,0.52,1.2,South America,0,0
+211,Instagram,19,6,192,1092,0,Business,Portuguese,55,Text,7,Negative,0.071,0.929,0.0,100.0,Europe,0,0
+212,YouTube,15,2,313621,1427,0,Education,Japanese,185,Image,2,Neutral,0.151,0.229,0.62,19.4,Europe,1,0
+213,Twitter,8,4,36677,585,0,Food,English,124,Text,2,Positive,0.879,0.104,0.017,19.1,North America,1,0
+214,Instagram,19,4,481,2155,0,Fashion,English,163,Video,1,Negative,0.041,0.838,0.121,66.4,Asia,0,1
+215,YouTube,20,5,15339,3309,0,Finance,German,175,Image,0,Positive,0.862,0.138,0.0,10.8,Africa,1,0
+216,YouTube,18,0,64067,1048,0,Food,English,133,Text,1,Negative,0.059,0.665,0.276,75.7,North America,0,0
+217,YouTube,16,0,242,2345,0,Climate,German,156,Text,6,Neutral,0.054,0.136,0.81,0.0,Asia,0,1
+218,YouTube,20,6,5080,2475,0,Education,English,128,Text,4,Neutral,0.218,0.164,0.618,0.0,Asia,0,0
+219,Instagram,14,3,9417,3151,0,Fashion,Arabic,22,Text,2,Positive,0.949,0.023,0.028,0.0,North America,1,0
+220,YouTube,19,3,10983,341,0,Health,Japanese,176,Link,2,Neutral,0.172,0.227,0.601,45.9,Europe,0,0
+221,Twitter,10,2,136,2349,0,Travel,French,35,Text,2,Negative,0.058,0.733,0.209,50.8,Europe,0,0
+222,Reddit,10,4,342,2209,0,Education,Portuguese,275,Video,5,Negative,0.095,0.631,0.274,51.3,Asia,0,0
+223,Twitter,14,5,687,2506,0,Health,Hindi,162,Text,3,Positive,0.86,0.14,0.0,18.8,North America,0,0
+224,Reddit,15,5,40,595,0,AI/ML,Spanish,26,Image,1,Positive,0.652,0.034,0.314,4.0,North America,0,1
+225,Twitter,20,3,2667,266,0,AI/ML,English,100,Link,1,Neutral,0.291,0.035,0.674,42.5,North America,0,0
+226,YouTube,15,4,231,2831,0,Technology,French,135,Link,2,Positive,0.879,0.061,0.06,23.0,Europe,0,0
+227,YouTube,13,1,734763,997,0,Health,English,255,Text,1,Neutral,0.202,0.038,0.76,9.4,Asia,1,1
+228,Reddit,12,1,2,543,0,Science,Portuguese,497,Poll,5,Neutral,0.211,0.061,0.728,11.6,North America,0,0
+229,Reddit,12,3,94,1558,0,Technology,English,484,Poll,2,Positive,0.674,0.077,0.249,0.0,Europe,0,1
+230,Reddit,15,1,1144,3389,0,Sports,English,393,Text,4,Neutral,0.126,0.066,0.808,14.4,Asia,0,0
+231,Instagram,17,5,3912,1460,0,Education,English,119,Text,3,Negative,0.133,0.867,0.0,89.1,Asia,0,0
+232,Facebook,14,6,93,819,0,AI/ML,Arabic,98,Link,6,Positive,0.643,0.085,0.272,0.0,Europe,0,0
+233,Instagram,15,1,924,1259,0,Travel,English,21,Text,2,Neutral,0.05,0.097,0.853,14.0,North America,1,1
+234,YouTube,20,6,5882,786,0,Gaming,English,75,Link,1,Negative,0.102,0.699,0.199,79.1,Africa,0,0
+235,Twitter,15,1,135,1993,0,Fashion,English,264,Image,2,Positive,0.834,0.127,0.039,20.0,Asia,0,0
+236,Reddit,19,0,14,3461,0,Education,English,48,Text,0,Positive,0.665,0.102,0.233,0.0,Asia,0,0
+237,YouTube,15,5,53,2840,0,Politics,English,204,Video,3,Positive,0.897,0.045,0.058,0.0,Europe,0,1
+238,YouTube,23,2,1467,2307,0,Technology,German,254,Video,1,Negative,0.058,0.658,0.284,67.1,Asia,0,0
+239,Twitter,19,4,878,3232,0,Gaming,English,226,Text,1,Negative,0.115,0.749,0.136,66.1,Africa,0,0
+240,YouTube,17,3,986,2970,0,Technology,English,90,Text,1,Positive,0.759,0.067,0.174,0.0,Asia,0,0
+241,YouTube,15,0,9761,2299,0,Fashion,German,102,Image,1,Positive,0.862,0.077,0.061,21.8,North America,0,0
+242,TikTok,17,6,148,940,0,Finance,Spanish,35,Image,2,Positive,0.864,0.115,0.021,0.0,Africa,0,0
+243,Facebook,23,4,365,3144,0,Technology,English,178,Text,2,Positive,0.873,0.127,0.0,30.4,North America,0,0
+244,Twitter,9,1,22,1840,0,AI/ML,Portuguese,172,Link,1,Negative,0.144,0.856,0.0,71.4,Europe,0,1
+245,TikTok,15,1,7,3076,0,Education,Japanese,104,Text,3,Positive,0.771,0.149,0.08,1.5,North America,0,0
+246,Twitter,17,3,179,504,0,Finance,English,27,Video,1,Neutral,0.16,0.143,0.697,17.7,Europe,0,0
+247,Twitter,18,5,5,1444,0,Politics,Spanish,53,Video,1,Positive,0.865,0.135,0.0,9.6,South America,0,0
+248,Twitter,5,6,155,3334,0,Gaming,English,279,Text,4,Positive,0.746,0.132,0.122,37.6,North America,0,0
+249,Reddit,19,4,32,1004,0,Travel,English,92,Video,1,Positive,0.73,0.122,0.148,0.0,North America,0,0
+250,YouTube,21,6,88,693,0,Sports,English,145,Image,2,Positive,0.888,0.068,0.044,13.4,North America,0,0
+251,YouTube,20,3,588,34,0,Food,Arabic,50,Image,3,Positive,0.618,0.13,0.252,9.3,North America,0,0
+252,Twitter,20,0,0,96,0,Technology,English,14,Video,1,Positive,0.884,0.049,0.067,22.0,North America,0,0
+253,YouTube,6,5,1117,2289,0,Finance,English,173,Video,3,Positive,0.841,0.093,0.066,0.0,Asia,0,1
+254,Instagram,15,5,12390,1916,0,Politics,Portuguese,21,Image,1,Negative,0.071,0.871,0.058,67.4,North America,0,0
+255,Reddit,19,1,26,2877,0,Technology,English,474,Text,1,Positive,0.84,0.04,0.12,0.0,Asia,0,0
+256,Instagram,23,5,124,2735,0,Finance,English,109,Image,2,Neutral,0.125,0.094,0.781,5.0,Asia,0,0
+257,Twitter,6,3,131,1977,0,Gaming,English,227,Image,1,Positive,0.847,0.019,0.134,0.0,North America,0,0
+258,Twitter,13,5,570,643,0,Science,Japanese,279,Link,2,Neutral,0.125,0.113,0.762,52.4,Europe,0,0
+259,Twitter,22,6,48,3629,0,Finance,English,272,Image,2,Negative,0.12,0.632,0.248,42.9,Africa,0,0
+260,Instagram,17,1,1173,2602,0,Sports,Spanish,215,Image,4,Positive,0.654,0.035,0.311,0.0,Asia,0,0
+261,YouTube,22,0,216,3469,0,Food,Spanish,241,Text,3,Positive,0.694,0.09,0.216,0.0,Asia,0,0
+262,Instagram,20,2,5266,3329,0,Climate,French,51,Image,4,Positive,0.92,0.011,0.069,20.5,Africa,0,0
+263,YouTube,17,5,210,710,0,AI/ML,English,260,Poll,3,Negative,0.063,0.764,0.173,53.8,Asia,0,0
+264,Facebook,13,3,302,691,0,Politics,Portuguese,238,Text,1,Positive,0.755,0.101,0.144,7.5,Asia,0,0
+265,Instagram,19,0,2620,2041,0,Business,Japanese,69,Text,2,Positive,0.815,0.111,0.074,26.9,Asia,1,0
+266,YouTube,17,1,34,2584,0,Gaming,English,119,Link,2,Positive,0.745,0.02,0.235,0.0,Asia,0,0
+267,Reddit,19,2,13,2202,0,Gaming,German,359,Image,1,Positive,0.873,0.127,0.0,0.8,Asia,0,0
+268,Reddit,17,2,33,3122,0,Gaming,English,72,Image,4,Positive,0.823,0.111,0.066,22.1,Europe,0,0
+269,Twitter,18,4,17458,860,0,Gaming,English,53,Image,2,Positive,0.634,0.079,0.287,4.5,Europe,1,0
+270,Twitter,21,4,142,2488,0,Fashion,German,136,Link,1,Neutral,0.069,0.245,0.686,37.8,North America,0,0
+271,Facebook,19,3,9362,2639,0,Entertainment,Spanish,107,Poll,1,Positive,0.76,0.065,0.175,2.0,Asia,0,0
+272,Twitter,19,1,1300,3607,0,Travel,English,37,Image,3,Negative,0.03,0.916,0.054,74.6,Europe,1,0
+273,Instagram,19,5,3442,2618,0,Sports,English,248,Text,1,Positive,0.639,0.024,0.337,0.0,Europe,1,1
+274,Instagram,19,3,3543,651,0,Food,English,103,Link,2,Negative,0.127,0.737,0.136,32.6,Oceania,0,0
+275,Twitter,17,5,2544,1046,0,Travel,Spanish,160,Image,6,Positive,0.885,0.115,0.0,0.0,Europe,0,0
+276,Reddit,18,5,5,1756,0,Health,Spanish,146,Link,2,Positive,0.637,0.086,0.277,26.7,Asia,0,0
+277,Reddit,17,1,68,2595,0,Health,English,71,Video,3,Positive,0.854,0.075,0.071,16.6,Asia,0,0
+278,Instagram,22,1,469,1801,0,AI/ML,Korean,97,Poll,0,Positive,0.728,0.148,0.124,38.1,North America,0,0
+279,TikTok,15,5,310,2862,0,Fashion,French,111,Video,2,Positive,0.691,0.149,0.16,0.0,Asia,1,1
+280,TikTok,19,3,4875,359,0,Climate,English,24,Image,0,Neutral,0.092,0.222,0.686,36.0,Africa,0,0
+281,YouTube,20,0,277994,2434,0,Travel,English,87,Poll,1,Positive,0.665,0.094,0.241,13.5,North America,1,1
+282,TikTok,17,0,392,2368,0,Business,English,136,Image,2,Neutral,0.198,0.0,0.802,13.5,Asia,0,0
+283,Reddit,20,4,24,817,0,Fashion,English,421,Video,5,Positive,0.717,0.138,0.145,18.1,Unknown,0,1
+284,Twitter,18,1,1812,833,0,Fashion,English,267,Link,2,Neutral,0.25,0.0,0.75,0.0,Africa,1,1
+285,YouTube,19,4,2996,3472,0,Business,English,178,Text,0,Positive,0.609,0.14,0.251,4.1,Asia,0,0
+286,Reddit,17,5,19,529,0,Health,German,303,Text,1,Positive,0.601,0.085,0.314,26.7,Europe,0,1
+287,Twitter,15,0,6446,142,0,Business,English,273,Image,2,Positive,0.639,0.073,0.288,2.5,North America,1,0
+288,Twitter,19,0,75,3132,0,AI/ML,Spanish,15,Text,2,Positive,0.848,0.032,0.12,9.4,North America,1,1
+289,Reddit,23,6,634,3394,0,Entertainment,German,391,Video,3,Positive,0.827,0.027,0.146,0.0,South America,0,0
+290,YouTube,20,1,6892,2445,0,Food,Spanish,87,Video,0,Negative,0.134,0.842,0.024,80.6,Europe,1,0
+291,YouTube,18,1,176,449,0,Entertainment,Portuguese,75,Video,3,Positive,0.801,0.138,0.061,0.0,North America,0,0
+292,Twitter,17,5,206,167,0,Technology,English,188,Text,3,Neutral,0.139,0.184,0.677,4.7,South America,0,1
+293,Reddit,15,2,22,498,0,Gaming,Japanese,447,Image,2,Positive,0.912,0.061,0.027,2.6,Europe,0,0
+294,Reddit,10,6,583,288,0,Health,English,23,Link,0,Neutral,0.207,0.025,0.768,4.3,Europe,0,0
+295,Twitter,13,3,4,3151,0,Business,English,257,Link,2,Neutral,0.137,0.192,0.671,0.0,Oceania,0,0
+296,Reddit,15,4,6405,3005,0,AI/ML,English,405,Image,1,Neutral,0.155,0.073,0.772,17.9,Europe,0,0
+297,Reddit,15,5,149,2749,0,Food,English,483,Text,3,Positive,0.803,0.123,0.074,17.4,North America,0,0
+298,Instagram,17,4,710,3416,0,Climate,English,177,Link,2,Positive,0.643,0.016,0.341,0.0,North America,0,0
+299,Instagram,13,4,908,2345,0,Technology,English,243,Video,3,Neutral,0.08,0.237,0.683,49.5,Africa,0,0
+300,Twitter,16,6,91,3512,0,Business,English,63,Video,2,Positive,0.637,0.075,0.288,13.7,North America,0,1

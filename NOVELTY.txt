@@ -1,0 +1,15 @@
+Novelty: Reach-Adjusted Virality (RAV)
+
+Baseline: a CatBoost classifier that labels a post "viral" when its viral_coefficient
+is in the top 25% of all posts (ROC-AUC 0.874).
+
+Problem: that label measures audience size, not virality. A model using only follower
+count scores the same ROC-AUC (0.874).
+
+Contribution: a post is RAV-viral when its viral_coefficient is in the top 25% of
+comparable posts - same platform, same follower decile and same measurement window.
+The RAV model's probabilities are isotonic-calibrated, and the posting planner only
+recommends changes that are statistically supported (chi-square, Bonferroni).
+
+Result: the RAV model beats a followers-only baseline (ROC-AUC 0.600 vs 0.557) with
+calibrated probabilities (ECE 0.005).
