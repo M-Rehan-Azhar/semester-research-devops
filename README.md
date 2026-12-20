@@ -168,7 +168,54 @@ All services share the custom bridge network `virality-net`; health checks gate 
 Path filters keep the backend and frontend pipelines independent: a failure in one is reported on its own and
 never marks the other as passed or failed. Branches: `main` (release), `develop` (integration), `feature/*`.
 
-## 7. AWS EC2 & Ansible — *next phase*
+## 7. AWS EC2 deployment & Ansible
+
+**Live:** <http://13.201.137.73> · API health: <http://13.201.137.73/api/health>
+
+| Item | Value |
+|---|---|
+| Region | Asia Pacific (Mumbai) `ap-south-1` |
+| Instance | `t3.small` (2 vCPU, 2 GB RAM + 2 GB swap), Ubuntu Server 24.04 LTS, 20 GB gp3, IMDSv2 required |
+| Access | SSH key pair `virality-key` (RSA, `.pem`) |
+| Runtime | Docker Engine + Compose plugin; the stack from section 5 with `FRONTEND_PORT=80` |
+
+**Security group `virality-sg` (least privilege)**
+
+| Port | Source | Purpose |
+|---|---|---|
+| 22/tcp | administrator's IP only (`/32`) | SSH |
+| 80/tcp | 0.0.0.0/0 | web app + `/api/*` through nginx |
+| 443/tcp | 0.0.0.0/0 | reserved for HTTPS |
+
+Ports 8000 (PHP) and 5001 (ml-service) are not open: the browser reaches the PHP API only through nginx on port 80,
+and ml-service is internal to the Docker network.
+
+**Provisioning** (AWS CloudShell, AWS CLI): key pair → security group + ingress rules → `run-instances` with the
+latest Ubuntu 24.04 AMI (SSM public parameter) and a user-data script that adds swap, installs Docker, clones this
+repository, writes `.env` (random `ML_SERVICE_TOKEN`, `FRONTEND_PORT=80`, `CORS_ORIGINS` = public IP) and runs
+`docker compose up -d --build`.
+
+```bash
+ssh -i virality-key.pem ubuntu@13.201.137.73
+cd ~/semester-research-devops && docker compose ps
+```
+
+**Continuous deployment:** the `deploy` job of `integration-e2e.yml` runs only after every E2E test passed on `main`,
+then SSHes into the instance (`git pull` + `docker compose up -d --build --wait`) when the repository secrets
+`EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` are set.
+
+### Ansible
+
+[`ansible/`](ansible/) configures the running containers through `docker exec`
+(`community.docker.docker` connection), from the EC2 host:
+
+```bash
+sudo apt-get install -y ansible
+cd ~/semester-research-devops/ansible
+ansible all -m raw -a hostname             # reach all three containers
+ansible-playbook install_monitoring.yml    # installs curl, htop, net-tools where missing (changed)
+ansible-playbook install_monitoring.yml    # second run: changed=0 (idempotent)
+```
 ## 8. Research manuscript — *next phase* (`paper/`)
 
 ## Repository layout
@@ -179,6 +226,7 @@ semester-research-devops/
 ├── ml-service/      Python model service: app.py, model_runtime.py, models/*.cbm + model_card.json, tests/
 ├── frontend/        Angular 22 UI (predict, catalog, history, model & research)
 ├── e2e/             end-to-end tests run against the Docker Compose stack
+├── ansible/         inventory.ini + install_monitoring.yml (container configuration)
 ├── .github/workflows/  backend-ci.yml, frontend-ci.yml, integration-e2e.yml
 ├── dataset/         catalog + sample + data dictionary (full CSV from Kaggle)
 ├── research/        pipeline/ (training, experiments, parity fixtures), results/, figures/, notebooks/
