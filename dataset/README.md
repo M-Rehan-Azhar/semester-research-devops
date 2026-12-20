@@ -14,7 +14,7 @@ months. The full CSV is about 27 MB. SHA-256 of the file used for the shipped mo
 
 | File | Rows | What it is | Used by |
 |---|---|---|---|
-| `multi_platform_social_sentiment_evolution.csv` | 150,000 | Full raw dataset (download from Kaggle, place here) | `research/pipeline/*.py` (training, experiments) |
+| `multi_platform_social_sentiment_evolution.csv` | 150,000 | Full raw dataset (27.7 MB, as downloaded from Kaggle) | `research/pipeline/*.py` (training, experiments) |
 | `catalog_posts.csv` | 300 | Real posts from the **user-disjoint test split** with their true labels (`y_reach`, `y_rav`); sentiment cleaned; no user IDs, no engagement columns | PHP API `/api/catalog` |
 | `sample_inputs.csv` | 1 | The sample post used in tests, docs and the UI's *Load sample* | docs, tests |
 

@@ -46,6 +46,12 @@ data none does, so it recommends no change and shows why.
 
 Test split: 22,550 posts from accounts never seen in training.
 
+**Model choice (E8, `research/results/model_comparison.json`).** Under the same protocol, all five model families tie on the
+original label (ROC-AUC 0.871-0.872, even logistic regression), while on RAV the gradient-boosted trees (XGBoost 0.604,
+LightGBM 0.605, CatBoost 0.601) beat random forest (0.588) and logistic regression (0.564; CatBoost +0.037, 95 % CI
++0.028 to +0.046). The three boosting libraries are statistically tied; CatBoost is kept for native categorical handling,
+exact SHAP explanations and pickle-free model files.
+
 ## 2. Multi-technology architecture
 
 ```
@@ -127,14 +133,15 @@ powershell -ExecutionPolicy Bypass -File scripts\test-all.ps1
 
 ## 4. Reproduce the research
 
-Put `multi_platform_social_sentiment_evolution.csv` in `dataset/`, then (in a Python env with
-`research/pipeline/requirements.txt`):
+The full dataset is in `dataset/` (SHA-256 recorded in the model card). In a Python env with
+`research/pipeline/requirements.txt`:
 
 | Script | Output |
 |---|---|
 | `research/pipeline/experiments.py` | E1 replication, E2 reach-confound ablations + bootstrap, E3 split protocols, E4 exposure bias, E5 RAV learnability, E6 calibration → `research/results/experiments.json` |
 | `research/pipeline/train.py` | production models + model card (`ml-service/models/`), CI evaluation slice, frontend schema |
 | `research/pipeline/planner_audit.py` | E7 optimizer's-curse audit → `research/results/planner_audit.json` |
+| `research/pipeline/model_comparison.py` | E8 five model families on both targets → `research/results/model_comparison.json` |
 | `research/pipeline/figures.py` | `research/figures/*.png` |
 | `research/pipeline/build_catalog.py` | `dataset/catalog_posts.csv` |
 | `research/pipeline/export_parity_fixtures.py` | Python reference outputs the PHP tests must reproduce |
@@ -216,7 +223,13 @@ ansible all -m raw -a hostname             # reach all three containers
 ansible-playbook install_monitoring.yml    # installs curl, htop, net-tools where missing (changed)
 ansible-playbook install_monitoring.yml    # second run: changed=0 (idempotent)
 ```
-## 8. Research manuscript — *next phase* (`paper/`)
+## 8. Research manuscript
+
+[`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf) - *Is Virality Just Reach? Auditing a Multi-Platform
+Virality Predictor and Deploying a Reach-Adjusted Alternative*, IEEE journal format (`IEEEtran`), target venue
+*IEEE Access*. LaTeX source, bibliography and figures are in [`paper/`](paper/); it compiles on Overleaf unchanged.
+Section VII ("System Architecture, DevOps Pipeline and Reproducibility") documents the PHP/Angular architecture,
+Docker Compose setup, the three CI pipelines, the EC2 deployment and the Ansible playbook.
 
 ## Repository layout
 
@@ -229,7 +242,8 @@ semester-research-devops/
 ├── ansible/         inventory.ini + install_monitoring.yml (container configuration)
 ├── .github/workflows/  backend-ci.yml, frontend-ci.yml, integration-e2e.yml
 ├── dataset/         catalog + sample + data dictionary (full CSV from Kaggle)
-├── research/        pipeline/ (training, experiments, parity fixtures), results/, figures/, notebooks/
+├── research/        pipeline/ (training, experiments, model comparison, parity fixtures), results/, figures/, notebooks/
+├── paper/           LaTeX manuscript (IEEEtran) + Journal_Manuscript.pdf
 ├── scripts/         setup.ps1, run-dev.ps1, test-all.ps1 (Windows)
 ├── docs/            troubleshooting log, earlier report/paper drafts, evidence screenshots
 ├── compose.yaml     multi-container orchestration (custom bridge network, health checks)

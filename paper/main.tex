@@ -1,0 +1,547 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\graphicspath{{figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\RAV}{\mathrm{RAV}}
+
+\begin{document}
+
+\title{Is Virality Just Reach? Auditing a Multi-Platform Virality Predictor and Deploying a Reach-Adjusted Alternative}
+
+\author{Muhammad~Rehan~Azhar%
+\thanks{M.~R.~Azhar (Roll No.~232074) is with the Department of Software Engineering, BSSE Semester VII. Code, data and deployment scripts: \url{https://github.com/M-Rehan-Azhar/semester-research-devops}.}}
+
+\markboth{DevOps Lab Capstone Project, December~2026}%
+{Azhar: Is Virality Just Reach?}
+
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+Many studies and tools predict whether a social media post will go ``viral'' before it is published, and they often report impressive accuracy. This paper asks what such a model is actually learning. We rebuilt a CatBoost virality classifier on a public dataset of 150{,}000 posts from six platforms and reproduced its ROC-AUC of 0.874. We then audited it. A logistic regression that sees nothing but the author's follower count reaches the same score (0.874; paired bootstrap difference $+0.0001$, 95\% CI $-0.0002$ to $+0.0004$), so the ``viral'' label in this dataset is mostly a measure of audience size. The label also depends on how long after posting engagement was recorded: 45\% of posts measured within six hours are labelled viral against 17\% of those measured after 36 hours. To address both problems we define Reach-Adjusted Virality (RAV). A post is RAV-viral when it beats three out of four comparable posts, meaning posts on the same platform, from accounts of similar size, measured at a similar age. Under a user-disjoint evaluation, a calibrated CatBoost model predicts RAV with ROC-AUC 0.600 against 0.557 for the follower-only baseline, with an expected calibration error of 0.005. Gradient-boosted trees outperform random forests and logistic regression on RAV, while all five model families tie on the original label. An audit of a ``what-if'' posting planner shows the optimizer's curse: settings the model rated best promised 5.2 points more breakout probability and delivered $-0.8$ points. We therefore gate recommendations on statistical evidence. The final system is deployed as a PHP REST API, a Python model service and an Angular interface, built and tested by three GitHub Actions pipelines, containerized with Docker Compose, hosted on AWS EC2 and configured with Ansible.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Virality prediction, social media popularity, confounding, label construction, probability calibration, gradient boosting, optimizer's curse, MLOps, continuous integration.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{A}{} post that reaches millions of people within a day can change the fortunes of a small business, a political campaign or an independent creator. It is not surprising, then, that predicting virality has become a popular machine learning task. Marketing platforms sell ``virality scores'', and both course projects and research papers train classifiers to guess which posts will take off. Most of this work shares a simple design. A post is described by features known before publication, such as the platform, the topic, the posting time, the sentiment of the text and the size of the author's audience. A label marks the posts whose engagement later exceeded some threshold, and a classifier learns to separate the two groups.
+
+This study began as exactly such a project. In an earlier semester, we trained a CatBoost classifier \cite{prokhorenkova2018catboost} on the Multi-Platform Social Sentiment Evolution dataset \cite{gokhale2025dataset}, a collection of 150{,}000 posts from Twitter, Reddit, Instagram, YouTube, TikTok and Facebook. A post was labelled viral when its \emph{viral coefficient}, an engagement measure supplied with the data, fell in the top quarter of all posts. The model reached a ROC-AUC of 0.874, which looked like a strong result. The question that motivated the present paper came later, while building a small web application around the model: when the model says a post is likely to go viral, what has it actually noticed about the post?
+
+The answer was uncomfortable. A one-variable logistic regression on the author's follower count matches the 19-feature model to the third decimal place. The classifier had learned that large accounts get more engagement, which every social media user already knows, and very little about the post itself. The label has a second weakness. Engagement in the dataset was recorded at different ages, from a few hours after posting to two days later, and the share of posts labelled viral falls steadily with measurement age because the viral coefficient of a young post is computed on a small and noisy base. A model can therefore be rewarded for patterns that say more about the bookkeeping than about the content.
+
+These problems are not specific to one dataset. Studies of large networks have shown for more than a decade that audience size and early exposure dominate popularity \cite{cha2010million,bakshy2011influencer,szabo2010predicting}, and that the content of a cascade is much harder to predict than its size once it has started \cite{cheng2014cascades,martin2016limits}. Yet in the many applied studies that train classifiers on fixed popularity thresholds, the label is rarely questioned, the follower-only baseline is rarely reported, random train and test splits let the same account appear on both sides, and the predicted ``probabilities'' are rarely checked for calibration. A user who reads ``72\% chance of going viral'' has no way to tell whether that number means anything. This is the research gap the paper addresses: existing work either studies popularity with rich network data that a creator does not have before posting, or it reports pre-publication accuracy without separating the effect of the author from the effect of the post.
+
+The motivation is practical as well as academic. A creator does not choose their follower count on the morning they publish. The decisions they can make are about the post: what to write, which format to use, when to publish and how many hashtags to add. A tool that answers ``your account is big, so your post will do well'' gives them nothing to act on. A tool that suggests changing the posting hour, when the data contain no real evidence that the posting hour matters, does harm, because it trades a real cost (waiting, reformatting) for an imaginary benefit. We wanted a target that measures what the post does relative to what would be expected from its author, honest probabilities, and a recommender that refuses to give advice it cannot support.
+
+This leads to the central idea of the paper, which can be stated in one sentence: a post should count as viral only if it does better than most posts like it. We call this \emph{Reach-Adjusted Virality} (RAV). Posts are grouped into comparable sets, defined by the same platform, the same follower-count decile and the same measurement window, and a post is RAV-viral when its viral coefficient beats three out of four posts in its group. Because the threshold is computed separately within each group, a small account can be RAV-viral and a celebrity account can fail to be, and posts measured after six hours are compared only with other posts measured after six hours. Fig.~\ref{fig:framework} shows how this target fits into the full study, from the replication of the original model to the deployed system.
+
+The paper makes five contributions. First, it reproduces a published-style virality classifier and shows, with an ablation over feature groups and a paired bootstrap test, that its accuracy is explained by audience size, and that the label is also biased by measurement age. Second, it proposes the RAV target, which removes both gradients by construction, and shows that pre-publication features still carry a small but statistically reliable signal for it. Third, it compares five model families under one leakage-free protocol, with user-disjoint splits, inner early stopping and isotonic calibration, and explains why gradient-boosted trees are preferred. Fourth, it audits a ``what-if'' posting planner, documents the optimizer's curse \cite{smith2006optimizer} in its recommendations, and replaces it with an evidence-gated version. Fifth, it packages the whole study as a reproducible, tested and deployed system, with a PHP API, a containerized model service, three continuous integration pipelines, a cloud deployment and configuration management, so that every number in this paper can be rebuilt from the public repository.
+
+Section~\ref{sec:related} reviews related work, Sections~\ref{sec:data} to \ref{sec:experiments} describe the data, methods and experiments, Section~\ref{sec:results} reports the results, Section~\ref{sec:devops} describes the deployed system, and Sections~\ref{sec:discussion} to \ref{sec:conclusion} discuss the findings, limitations and conclusions.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw, rounded corners=3pt, align=center, minimum height=1.35cm, text width=2.35cm, fill=white},
+  data/.style={draw, rounded corners=3pt, align=center, minimum height=1.35cm, text width=2.2cm, fill=gray!10},
+  key/.style={draw=blue!60!black, thick, rounded corners=3pt, align=center, minimum height=1.35cm, text width=2.35cm, fill=blue!6},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  lab/.style={font=\scriptsize\itshape, text=gray!40!black, align=center}
+]
+\node[data] (d) {\textbf{Dataset}\\150{,}000 posts\\6 platforms\\31 columns};
+\node[stage, right=0.45cm of d] (s1) {\textbf{Stage 1}\\Replicate the\\baseline CatBoost\\(ROC-AUC 0.874)};
+\node[stage, right=0.45cm of s1] (s2) {\textbf{Stage 2: Audit}\\feature ablation,\\split protocols,\\measurement window};
+\node[key, right=0.45cm of s2] (s3) {\textbf{Stage 3: RAV}\\reach-adjusted target,\\5 model families,\\isotonic calibration};
+\node[stage, right=0.45cm of s3] (s4) {\textbf{Stage 4}\\planner audit,\\evidence gate,\\deployment};
+\draw[arr] (d) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+\node[lab, above=0.12cm of s1, text width=2.4cm] {original result\\reproduced};
+\node[lab, above=0.12cm of s2, text width=2.4cm] {label $\approx$ audience size,\\measurement-age bias};
+\node[lab, above=0.12cm of s3, text width=2.4cm] {small but real signal\\(0.600 vs 0.557)};
+\node[lab, above=0.12cm of s4, text width=2.4cm] {planner promises $+5.2$,\\delivers $-0.8$};
+\node[draw, dashed, rounded corners=3pt, align=center, minimum height=0.9cm, below=0.7cm of s2.south, anchor=north, xshift=1.4cm, text width=13.2cm] (dep)
+  {\textbf{Deployed system:} Angular UI $\rightarrow$ PHP REST API $\rightarrow$ Python model service (CatBoost)\\
+   GitHub Actions (backend-ci, frontend-ci, integration-e2e) \quad$\cdot$\quad Docker Compose on AWS EC2 \quad$\cdot$\quad Ansible};
+\draw[arr] (s4.south) -- (s4.south |- dep.north);
+\end{tikzpicture}
+\caption{Research framework. The study replicates the original virality model (Stage~1), audits what it learns (Stage~2), proposes and evaluates the Reach-Adjusted Virality target (Stage~3), audits the posting planner and deploys the result (Stage~4).}
+\label{fig:framework}
+\end{figure*}
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+Research on online popularity is large and spans computer science, marketing and sociology. We organize it around five questions that matter for this paper: how popularity has been predicted, what role audience size plays, what limits prediction, how labels and evaluation protocols can mislead, and how predictions should be turned into decisions and deployed. Table~\ref{tab:literature} summarizes representative studies.
+
+\subsection{Popularity and Cascade Prediction}
+
+Early work treated popularity as a time series. Szabo and Huberman \cite{szabo2010predicting} showed that the long-term popularity of Digg stories and YouTube videos is strongly correlated, on a logarithmic scale, with their popularity shortly after submission, so that early counts can be extrapolated with simple linear models. Later work modelled the arrival of reshares as a self-exciting point process. SEISMIC \cite{zhao2015seismic} predicts the final retweet count of a tweet from the timing of its early retweets and the follower counts of the people who share it. Deep learning methods such as DeepCas \cite{li2017deepcas} go further and learn cascade representations directly from the diffusion graph. Cheng et al. \cite{cheng2014cascades} reframed the task as a sequence of balanced decisions, asking whether a cascade that has reached $k$ reshares will double, and found temporal and structural features of the early cascade to be the strongest predictors.
+
+All of these methods are \emph{post-publication}: they need the first hours of engagement or the shape of the diffusion network. They answer a different question from ours, because a creator who wants advice before posting has neither. Prediction before publication is the harder task, since the strongest signal in all of these models, the early response of the audience, does not yet exist.
+
+\subsection{Content, Context and Pre-Publication Features}
+
+A second line of work tries to predict popularity from what is known before publication. Suh et al. \cite{suh2010retweeted} analyzed 74 million tweets and found that URLs, hashtags, and the number of followers and followees were associated with retweet rates, while the number of past tweets was not. Petrovi\'{c} et al. \cite{petrovic2011rt} combined social features of the author with features of the tweet text and found that social features carried most of the predictive power. For images, Khosla et al. \cite{khosla2014image} combined visual content with social context and again found that social context, such as the uploader's number of contacts, was more predictive than the image itself. Berger and Milkman \cite{berger2012viral}, studying New York Times articles, showed that emotional content matters, with high-arousal emotions such as awe or anger increasing sharing, but they controlled for article placement and author effects in a regression rather than training a black-box classifier. Weng et al. \cite{weng2013virality} showed that memes which spread across many communities early on are more likely to become viral, a feature that depends on network position rather than content.
+
+The common thread is that author and context variables dominate, and content effects are real but modest. Our ablation reaches the same conclusion on a multi-platform dataset, but we go one step further and remove the author effect from the target itself, which makes the content signal measurable on its own terms.
+
+\subsection{Audience Size and the Limits of Predictability}
+
+Several studies question how much popularity can be predicted at all. Cha et al. \cite{cha2010million} showed that a user's follower count is a poor indicator of their influence when influence is measured by retweets or mentions, a result they called the million follower fallacy. Bakshy et al. \cite{bakshy2011influencer} found that while large cascades tend to start from users with many followers and a history of influence, predictions for individual users are unreliable, and the most cost-effective strategy for marketers is to target many ordinary users.
+
+Salganik et al. \cite{salganik2006experimental} demonstrated in a controlled experiment that social influence increases both inequality and unpredictability of success, so that the same songs became hits in some worlds and not in others. Martin et al. \cite{martin2016limits} estimated an upper bound on the predictability of cascade size on Twitter and showed that even with full knowledge of the user and the content, a large share of the variance remains unexplained. Shulman et al. \cite{shulman2016predictability} found that simple temporal features predict popularity as well as complex models, while content features add little, and argued that good predictive performance does not imply understanding of what drives popularity. These findings motivate our audit directly: if audience size explains most of the label, the honest comparison for any content model is a follower-only baseline, not chance.
+
+\subsection{Label Construction, Leakage and Evaluation Protocol}
+
+Machine learning results can be inflated by leakage, when information that would not be available at prediction time reaches the model \cite{kaufman2012leakage}. Kapoor and Narayanan \cite{kapoor2023leakage} surveyed leakage across many scientific fields and identified, among other types, the absence of a proper train-test separation for grouped data and the use of features that are proxies for the outcome. In social media data, posts by the same account are not independent, and a random split lets the model memorize accounts. Roberts et al. \cite{roberts2017crossvalidation} recommend blocked or grouped cross-validation whenever data have such structure. Label construction is a related and less discussed issue. A label defined by a single global threshold on an engagement count inherits every gradient in that count, including those caused by audience size and by the time at which engagement was measured. To our knowledge, the multi-platform virality literature has not proposed stratified, reach-adjusted labels of the kind we use.
+
+\subsection{Calibration and Decision-Making}
+
+A predicted probability is only useful for decisions if it is calibrated, meaning that among posts given a 30\% chance about 30\% actually succeed. Niculescu-Mizil and Caruana \cite{niculescu2005predicting} showed that boosted trees and several other learners produce distorted probabilities, and that Platt scaling or isotonic regression \cite{zadrozny2002transforming} can repair them. Guo et al. \cite{guo2017calibration} documented the same problem in modern neural networks and popularized the expected calibration error (ECE) as a summary measure, alongside the older Brier score \cite{brier1950verification}. Class re-weighting, a common response to imbalanced labels, deliberately shifts scores and therefore breaks calibration unless it is corrected. Finally, Smith and Winkler \cite{smith2006optimizer} described the optimizer's curse: when one chooses the best of many options on the basis of noisy estimates, the chosen option's estimate is biased upward, and the decision-maker should expect disappointment. A virality ``planner'' that searches thousands of combinations of posting hour, day and format for the highest predicted probability is a direct instance of this problem.
+
+\subsection{Reproducible Deployment of Machine Learning}
+
+Sculley et al. \cite{sculley2015hidden} argued that the model is only a small part of a real machine learning system, and that most technical debt sits in data dependencies, configuration and glue code. The MLOps literature \cite{kreuzberger2023mlops} responds with automation of training, testing and deployment, building on continuous integration and delivery practices from software engineering. Containers make computational environments reproducible \cite{boettiger2015docker}. Research prototypes in popularity prediction rarely include these practices, which makes their results hard to check. In this study, quality gates in the continuous integration pipeline verify the model's accuracy, calibration and novelty claims on every change.
+
+\subsection{Positioning of This Work}
+
+Table~\ref{tab:literature} compares this study with representative prior work along the dimensions discussed above. Earlier studies either predict popularity after publication from early engagement, or predict it before publication without separating author effects, measurement age and calibration. Our work differs in four ways: it controls audience size and measurement age in the label itself, it evaluates on accounts never seen in training, it calibrates and checks its probabilities, and it tests its recommendations against held-out outcomes before showing them to users. It is also, to our knowledge, the only study in this group delivered as a tested, containerized and deployed system.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparative Literature Review}
+\label{tab:literature}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.4cm} L{2.6cm} L{2.4cm} X c c c}
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{Timing / target} & \textbf{Method and main finding} & \textbf{Audience controlled} & \textbf{Calibrated} & \textbf{Deployed} \\
+\midrule
+Szabo \& Huberman \cite{szabo2010predicting} & Digg, YouTube & After posting; final count & Log-linear extrapolation; early popularity predicts late popularity & No & No & No \\
+Suh et al. \cite{suh2010retweeted} & 74M tweets & Before posting; retweet rate & Factor analysis and GLM; URLs, hashtags and followers matter & Partly & No & No \\
+Petrovi\'{c} et al. \cite{petrovic2011rt} & Twitter & Before posting; retweeted or not & Passive-aggressive classifier; social features dominate text & No & No & No \\
+Berger \& Milkman \cite{berger2012viral} & NYT articles & Before posting; most-emailed list & Logistic regression; high-arousal emotion increases sharing & Yes (controls) & No & No \\
+Weng et al. \cite{weng2013virality} & Twitter memes & Early spread; viral or not & Community-based features; early cross-community spread predicts virality & No & No & No \\
+Cheng et al. \cite{cheng2014cascades} & Facebook photos & After $k$ reshares; doubling & Balanced classification; temporal features strongest & Partly & No & No \\
+Khosla et al. \cite{khosla2014image} & Flickr images & Before posting; view count & Regression on visual and social features; social context dominates & No & No & No \\
+Zhao et al. \cite{zhao2015seismic} & Twitter & After posting; final retweets & Self-exciting point process (SEISMIC) & Yes (in model) & No & No \\
+Martin et al. \cite{martin2016limits} & Twitter & After posting; cascade size & Predictability bound; much variance is irreducible & Yes & No & No \\
+Shulman et al. \cite{shulman2016predictability} & Several platforms & Early window; popular or not & Temporal features match complex models; content adds little & Partly & No & No \\
+Li et al. \cite{li2017deepcas} & Twitter, AMiner & After posting; growth size & DeepCas, deep graph representation learning & In graph & No & No \\
+Prior semester model \cite{gokhale2025dataset} & 150k posts, 6 platforms & Before posting; top-25\% viral coefficient & CatBoost; ROC-AUC 0.874 on random split & No & No & No \\
+\textbf{This work} & 150k posts, 6 platforms & Before posting; reach-adjusted top-25\% (RAV) & Ablation audit, user-disjoint CatBoost vs 4 baselines, isotonic calibration, evidence-gated planner & \textbf{Yes (in label)} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% =====================================================================
+\section{Dataset}
+\label{sec:data}
+
+\subsection{Source and Content}
+
+We use the Multi-Platform Social Sentiment Evolution dataset \cite{gokhale2025dataset}, released under a CC0 licence on Kaggle. It contains 150{,}000 posts and 31 columns, recorded between 19~April and 19~October 2025, from 129{,}556 distinct accounts on six platforms. Each row describes one post. The columns fall into three groups. The first group describes what is known before publication: platform, hour and day of posting, topic (15 categories), language (10), media type (image, link, poll, text, video), content length, number of hashtags, sentiment category and the three sentiment probabilities, a toxicity score, and the audience region. The second group describes the author: follower count, account age and verification status. The third group records what happened after publication: likes, shares, comments, views, total engagement, engagement per thousand followers, cross-platform spread, the viral coefficient, and \texttt{hours\_since\_post}, the post's age when these counts were taken. Only the first two groups are used as model inputs; outcome columns are used only to build labels. The SHA-256 hash of the file used in all experiments is recorded in the model card, so that any change to the data is detected.
+
+\subsection{Data Quality}
+
+The data contain no missing values and no duplicate rows, but four problems had to be handled. First, 11{,}318 posts (7.5\%) have negative sentiment ``probabilities'', and some rows sum to as much as 1.10; we clip the three values to $[0,1]$ and renormalize them. Second, the column \texttt{is\_weekend} is fully determined by \texttt{day\_of\_week}, so it carries no extra information; we re-derive it instead of trusting it as an input. Third, 34.0\% of posts have a viral coefficient of exactly zero, which creates many ties in the lower part of the distribution. Fourth, 18{,}474 accounts posted more than once, contributing 38{,}918 rows. Under the random split used in the original notebook, 19.0\% of test rows came from an account that also appeared in training, which is a form of leakage that our protocol removes.
+
+\subsection{Justification of the Sample Size}
+
+We use all 150{,}000 posts rather than a sample. Three considerations made the full dataset necessary rather than merely convenient. The RAV target divides the data into 300 strata (six platforms, ten follower deciles and five measurement windows), and its thresholds are estimated on the training split only. With 105{,}063 training posts, each stratum holds about 350 posts on average, which is enough to estimate a 75th percentile with reasonable stability; a 30{,}000-post sample would leave about 70 posts per stratum and noisy thresholds. Second, the signal we are trying to measure is small. On a test set of 22{,}550 posts the 95\% bootstrap interval for the RAV ROC-AUC difference between CatBoost and the follower-only baseline is about $\pm0.009$ wide, which is narrow enough to show that a 0.03 to 0.04 improvement is real; a test set five times smaller would make the interval more than twice as wide. Third, the user-disjoint split discards no data but cannot balance the folds as finely as a random split, and a large pool keeps the class prevalence of the three splits close (24.3\% to 25.0\% for the original label). The planner audit in Stage~4 uses a random subset of 4{,}000 test posts, because each post is scored for 3{,}220 combinations of controllable settings, which already amounts to almost 13 million model evaluations.
+
+% =====================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Problem Formulation}
+
+Let $\mathbf{x}_i \in \mathcal{X}$ be the pre-publication description of post $i$ and $v_i \geq 0$ its viral coefficient measured $h_i$ hours after posting. A virality predictor estimates $P(y_i = 1 \mid \mathbf{x}_i)$ for a binary label $y_i$ derived from $v_i$. The original label is
+\begin{equation}
+y_i^{\text{reach}} = \mathbb{1}\left[v_i > q_{0.75}(v)\right],
+\label{eq:reach}
+\end{equation}
+where $q_{0.75}(v)$ is the 75th percentile of the viral coefficient on the training split. We call this the \emph{reach} label, because, as Section~\ref{sec:results} shows, it is mostly a function of audience size.
+
+\subsection{Preprocessing and Feature Engineering}
+
+The model receives 17 raw inputs and two derived features. Sentiment probabilities $s_{ik}$ for $k \in \{\text{pos}, \text{neg}, \text{neu}\}$ are cleaned as
+\begin{equation}
+\tilde{s}_{ik} = \frac{\min(1, \max(0, s_{ik}))}{\sum_{j}\min(1, \max(0, s_{ij}))},
+\label{eq:sentiment}
+\end{equation}
+with the denominator set to one when all three values are zero. The weekend flag is recomputed from the day of the week, and a follower growth rate $g_i = f_i / (a_i + 1)$ is derived from the follower count $f_i$ and account age $a_i$ in days. Categorical variables (platform, day of week, topic, language, media type, sentiment category and region) are passed to CatBoost as categories, so that no one-hot expansion is needed. No outcome column is ever used as an input; the backend rejects any request containing one.
+
+The same preprocessing rules exist twice in the deployed system, once in Python for training and once in PHP for serving. This duplication is a common source of training-serving skew \cite{sculley2015hidden}, so the two implementations are tested against each other on reference fixtures with a tolerance of $10^{-12}$ (Section~\ref{sec:devops}).
+
+\subsection{Evaluation Protocol}
+
+All final results use a user-disjoint split of 70/15/15 percent, produced by grouping posts by account identifier, which gives 105{,}063 training, 22{,}387 validation and 22{,}550 test posts. No account appears in more than one split. This choice follows the recommendation to respect group structure in validation \cite{roberts2017crossvalidation} and removes the leakage described in Section~\ref{sec:data}. We also report the original random split and a chronological split, in which the model is trained on the oldest 70\% of posts and tested on the newest 15\%, to show how much the protocol matters. Early stopping uses a 10\% slice of the training split, so that the validation split is used only for calibration and threshold selection and the test split only once, for the final numbers.
+
+Models are compared on the area under the ROC curve (ROC-AUC), which measures ranking quality independently of any threshold, and on the area under the precision-recall curve (PR-AUC), which is more informative when positives are a minority \cite{saito2015precision}. Thresholded metrics (precision, recall, F1) use the threshold that maximizes F1 on calibrated validation scores. Probability quality is measured by the Brier score \cite{brier1950verification}
+\begin{equation}
+\mathrm{BS} = \frac{1}{n}\sum_{i=1}^{n}(\hat{p}_i - y_i)^2
+\label{eq:brier}
+\end{equation}
+and by the expected calibration error with $M = 15$ equal-width bins $B_m$ \cite{guo2017calibration},
+\begin{equation}
+\mathrm{ECE} = \sum_{m=1}^{M}\frac{|B_m|}{n}\left|\frac{1}{|B_m|}\sum_{i\in B_m}y_i - \frac{1}{|B_m|}\sum_{i\in B_m}\hat{p}_i\right|.
+\label{eq:ece}
+\end{equation}
+
+\subsection{Reach-Adjusted Virality}
+
+The proposed target compares each post only with posts that had the same opportunity to spread. Let $\pi_i$ be the platform, $d_i \in \{1,\dots,10\}$ the follower decile of the author (decile edges fitted on training posts), and $w_i$ the measurement window, one of 0--6, 6--12, 12--24, 24--36 and 36--48 hours. Together they define a stratum $c_i = (\pi_i, d_i, w_i)$, giving $6 \times 10 \times 5 = 300$ strata. The RAV label is
+\begin{equation}
+y_i^{\RAV} = \mathbb{1}\left[v_i > q_{0.75}\big(\{v_j : c_j = c_i,\ j \in \mathcal{T}\}\big)\right],
+\label{eq:rav}
+\end{equation}
+where $\mathcal{T}$ is the training split. In plain terms, a post is RAV-viral if it beats three out of four comparable training posts. If a stratum were empty, the global threshold of \eqref{eq:reach} would be used; in practice all 300 strata are populated.
+
+Three properties follow directly from \eqref{eq:rav}. The share of RAV-viral posts is about 25\% in every stratum, so neither follower count, platform nor measurement age can predict the label on average. A small account and a large account have the same chance of being RAV-viral, so a high RAV probability means that something about the post or its timing, not the author's reach, is associated with outperforming. And because the strata are fitted on training data, the label of a test post never depends on other test posts. The idea is close in spirit to the controls used in regression studies of sharing \cite{berger2012viral}, but it moves the control into the label, so that any classifier trained on it is controlled automatically.
+
+\subsection{Learning Algorithms and Their Justification}
+
+The production model is CatBoost \cite{prokhorenkova2018catboost}, a gradient-boosting library \cite{friedman2001greedy} that builds symmetric trees and encodes categorical variables with ordered target statistics. Ordered statistics compute the encoding of each row only from rows that precede it in a random permutation, which prevents the target leakage that naive target encoding causes. This matters here because seven of the 17 inputs are categorical. CatBoost also computes exact SHAP values for tree ensembles \cite{lundberg2017shap}, which the deployed application uses to explain each prediction, and it stores models in a binary format that can be loaded without executing arbitrary code, unlike Python pickle files. Class imbalance is handled with balanced class weights during training. Hyperparameters are chosen from three configurations (tree depth 7, 5 or 4, with matching learning rate and L2 regularization) on validation ROC-AUC.
+
+To judge whether CatBoost is the right choice, we compare it with four alternatives that represent different modelling assumptions. Logistic regression is the linear baseline and, used on the follower count alone, the most important control in the study. Random forest \cite{breiman2001random} represents bagged trees, which reduce variance but do not correct the bias of each tree. XGBoost \cite{chen2016xgboost} and LightGBM \cite{ke2017lightgbm} are the two most widely used gradient-boosting libraries and differ from CatBoost mainly in how they grow trees and handle categories. Tree ensembles are generally the strongest family on tabular data of this kind \cite{grinsztajn2022tree}, so we did not include deep networks. All five models are implemented with scikit-learn or their official libraries and are trained, calibrated and thresholded under exactly the same protocol.
+
+\subsection{Probability Calibration}
+
+Balanced class weights make the model treat each class as if it were equally frequent, which inflates scores for the minority class. We correct this with isotonic regression \cite{zadrozny2002transforming}, which fits a non-decreasing step function $m(\cdot)$ that maps raw validation scores $s_i$ to observed outcomes by minimizing
+\begin{equation}
+\sum_{i \in \mathcal{V}} \big(y_i - m(s_i)\big)^2 \quad \text{subject to } m \text{ non-decreasing},
+\label{eq:isotonic}
+\end{equation}
+where $\mathcal{V}$ is the validation split. Isotonic regression is preferred over Platt scaling because it makes no assumption about the shape of the distortion \cite{niculescu2005predicting}, and the validation set is large enough (over 22{,}000 posts) to avoid overfitting it. The fitted curve is stored in the model card as a list of breakpoints and applied by linear interpolation, so the PHP backend can apply it without any machine learning library.
+
+\subsection{Statistical Testing}
+
+Differences in ROC-AUC between two models are tested with a paired bootstrap on the test set \cite{efron1993bootstrap}. In each of 1{,}000 replicates, test posts are resampled with replacement and both models are scored on the same resample; the 2.5th and 97.5th percentiles of the difference give a 95\% confidence interval. A difference is considered reliable only if this interval excludes zero.
+
+For the posting planner, each controllable lever (hour, day of week, media type and number of hashtags) is tested for association with the RAV label on the training split with Pearson's chi-square test of independence. Because four levers are tested, the significance level is divided by four following the Bonferroni correction \cite{dunn1961multiple}, giving $\alpha = 0.0125$.
+
+\subsection{Evidence-Gated Posting Planner}
+
+The original application included a ``what-if'' planner that searched combinations of posting hour, day, media type and hashtag count and recommended the combination with the highest predicted probability. Such a search is exposed to the optimizer's curse \cite{smith2006optimizer}: among thousands of options whose predicted values differ only by noise, the best-looking option is selected because its noise happens to be positive. The revised planner changes a lever only when the chi-square test above supports it. When no lever is supported, it recommends no change and shows the user the evidence for each lever, together with the ungated optimum clearly marked as unsupported.
+
+% =====================================================================
+\section{Experimental Design}
+\label{sec:experiments}
+
+The experiments were carried out in four stages, each motivated by the outcome of the previous one. Table~\ref{tab:stages} summarizes their purpose and the experiments within them. The stages differ in what they hold fixed. Stage~1 keeps everything as in the original project. Stage~2 changes the inputs and the evaluation protocol but keeps the original label. Stage~3 changes the label. Stage~4 keeps the final model and examines how its predictions are used.
+
+\begin{table}[!t]
+\centering
+\caption{The Four Experimental Stages}
+\label{tab:stages}
+\footnotesize
+\begin{tabular}{L{0.95cm} L{2.9cm} L{3.6cm}}
+\toprule
+\textbf{Stage} & \textbf{Question} & \textbf{Experiments} \\
+\midrule
+1 & Can the original result be reproduced? & E1: CatBoost on the original label, random split \\
+2 & What does the model learn, and does the protocol matter? & E2: feature-group ablation and follower-only baseline; E3: random vs user-disjoint vs temporal split; E4: label rate by measurement window \\
+3 & Does the post carry signal beyond reach? & E5: RAV target; E6: isotonic calibration; E8: five model families on both targets \\
+4 & Can the predictions guide decisions? & E7: planner audit; deployment with quality gates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Stage~1 (replication).} We reran the original notebook configuration: CatBoost with depth 7, learning rate 0.06 and L2 regularization 5, balanced class weights, a stratified random 70/15/15 split, and the reach label of \eqref{eq:reach} with a threshold of 2.39. The purpose was to confirm that the starting point was not an artefact of a lucky run.
+
+\textbf{Stage~2 (audit).} Stage~2 tested three suspicions raised by the replicated model's feature importances, in which follower count and follower growth rate together accounted for 86\% of the importance. In E2, we grouped the 19 features into audience, platform, timing, content and sentiment groups and trained the model on each group alone and on all features except each group. We added a logistic regression on the logarithm of the follower count alone and compared it with the full model using the paired bootstrap. In E3, we trained the same model under the random, user-disjoint and temporal splits. In E4, we measured the share of posts labelled viral within each measurement window and follower decile.
+
+\textbf{Stage~3 (reach-adjusted target).} Stage~3 replaced the label with RAV and repeated the ablation (E5). It then measured the calibration of balanced-weight scores before and after isotonic regression (E6). Finally, in E8 we trained logistic regression, random forest, XGBoost, LightGBM and CatBoost on both targets under the user-disjoint protocol with identical calibration and threshold rules, to test whether the choice of CatBoost was justified and whether more flexible models find more signal in the RAV target.
+
+\textbf{Stage~4 (decisions and deployment).} In E7, for 4{,}000 randomly chosen test posts, we scored all 3{,}220 combinations of the four controllable levers with the calibrated RAV model and recorded how much the best combination promised to improve each post. We then sorted the test posts by how favourable their \emph{actual} settings were according to the model and compared the predicted and realized RAV rates of the top and bottom quintiles. If the model's preferences reflected real effects, the most favourably configured posts would also have the highest realized rate. The final models were then packaged and deployed with the quality gates described in Section~\ref{sec:devops}.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Replication and the Effect of the Split}
+
+The replicated model reached a test ROC-AUC of 0.874, PR-AUC 0.724 and F1 0.657, matching the original project (Table~\ref{tab:protocol}). The user-disjoint split lowered ROC-AUC only slightly, to 0.872, and the temporal split gave 0.876. The small change under the user-disjoint split shows that memorizing individual accounts was not the main source of accuracy, but it also confirms that the model generalizes to new accounts and that later results are not inflated by repeated accounts. The ECE of the balanced-weight model was about 0.15 under every protocol, meaning that its probabilities were too high by about 15 percentage points on average.
+
+\begin{table}[!t]
+\centering
+\caption{Original Label: Effect of the Evaluation Protocol (Test Set; Random = Original Notebook Split)}
+\label{tab:protocol}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Split} & \textbf{$n$} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{F1} & \textbf{Brier} & \textbf{ECE} \\
+\midrule
+Random & 22{,}500 & 0.874 & 0.724 & 0.657 & 0.147 & 0.146 \\
+User-disjoint & 22{,}550 & 0.872 & 0.715 & 0.651 & 0.147 & 0.148 \\
+Temporal & 22{,}500 & 0.876 & 0.730 & 0.661 & 0.145 & 0.143 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Reach Confound}
+
+Table~\ref{tab:ablation} and Fig.~\ref{fig:confound} report the feature-group ablation on the original label. A logistic regression on follower count alone reached ROC-AUC 0.874, the same as the 19-feature model; the paired bootstrap difference was $+0.0001$ with a 95\% interval of $-0.0002$ to $+0.0004$. The audience group alone also reached 0.874, while removing it dropped the model to 0.643, and almost all of that remaining skill came from the platform variable (0.640 on its own). Timing (0.502), sentiment (0.507) and content (0.550) were close to chance on their own, and removing any of them changed nothing. The label rate rises from 0.2\% in the smallest follower decile to 83\% in the largest, and verified accounts, which are mostly large, are labelled viral 95\% of the time.
+
+\begin{table}[!t]
+\centering
+\caption{Original Label: Feature-Group Ablation (Test ROC-AUC)}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+\textbf{Inputs} & \textbf{ROC-AUC} & \textbf{PR-AUC} \\
+\midrule
+All 19 features (CatBoost) & 0.874 & 0.724 \\
+Follower count only (logistic) & 0.874 & 0.724 \\
+Audience group only & 0.874 & 0.723 \\
+All except audience & 0.643 & 0.346 \\
+Platform only & 0.640 & 0.332 \\
+Content only & 0.550 & 0.272 \\
+Sentiment only & 0.507 & 0.255 \\
+Timing only & 0.502 & 0.251 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig2_reach_confound.png}
+\caption{The reach confound. (a) Share of posts labelled viral by follower decile under the original and RAV labels. (b) Test ROC-AUC of the feature-group ablation on the original label.}
+\label{fig:confound}
+\end{figure*}
+
+\subsection{Measurement-Window Bias}
+
+The share of posts labelled viral under the original definition falls from 45.0\% for posts measured within six hours to 31.1\%, 24.6\%, 19.9\% and 17.5\% for the later windows (Fig.~\ref{fig:exposure}). The median viral coefficient falls from 1.43 to 0.08 over the same windows. Because the coefficient of a young post is computed on few impressions, early measurements are both larger and noisier. Under the RAV label the share is flat, between 22.6\% and 23.4\% in every window, and between 21.6\% and 24.5\% on every platform.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_exposure_bias.png}
+\caption{Share of posts labelled viral by measurement window. The original label depends strongly on when engagement was recorded; the RAV label does not.}
+\label{fig:exposure}
+\end{figure}
+
+\subsection{Model Comparison}
+
+Table~\ref{tab:models} compares the five model families under the final protocol. On the original label, all five models reach ROC-AUC between 0.871 and 0.872. Even logistic regression is not significantly worse than CatBoost (difference $+0.0002$, 95\% CI $-0.0002$ to $+0.0005$). This is the expected outcome when a single monotone variable explains the label: once the model can rank by follower count, there is nothing left for a flexible learner to find.
+
+On the RAV label the picture changes. The three gradient-boosting models reach 0.600 to 0.605, random forest 0.588 and logistic regression 0.564. CatBoost is significantly better than logistic regression ($+0.037$, 95\% CI $+0.028$ to $+0.046$). The differences among the three boosting libraries are small and not significant; CatBoost versus LightGBM, for example, gives $-0.004$ with a 95\% interval of $-0.009$ to $+0.001$. We kept CatBoost for the deployed system for reasons other than a fraction of a point of AUC. It handles the seven categorical inputs natively without leakage, it gives exact SHAP explanations, its saved models can be loaded safely by a separate service, and it was the model of the original project, so keeping it isolates the effect of the new target from the effect of a new learner.
+
+Boosted trees outperform the other families on RAV because the remaining signal consists of weak interactions. Once audience size and platform are fixed by the strata, a post's chance of outperforming depends on small combinations, such as content length together with sentiment, or follower count within a decile together with account age. Logistic regression cannot represent such interactions without hand-crafted terms. Random forests can represent them, but they average many deep, independently grown trees and reduce variance more than bias, which suits strong signals better than faint ones. Boosting fits each new tree to the errors of the current ensemble, which is the better strategy when the signal is weak and spread across many small effects \cite{friedman2001greedy}.
+
+\begin{table}[!t]
+\centering
+\caption{Five Model Families Under the User-Disjoint Protocol (Test Set, Isotonic-Calibrated)}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Target} & \textbf{Model} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{F1} & \textbf{Brier} & \textbf{ECE} \\
+\midrule
+\multirow{5}{*}{Reach} & Logistic regr. & 0.872 & 0.704 & 0.650 & 0.116 & 0.008 \\
+ & Random forest & 0.871 & 0.704 & 0.650 & 0.117 & 0.011 \\
+ & XGBoost & 0.871 & 0.706 & 0.651 & 0.117 & 0.008 \\
+ & LightGBM & 0.872 & 0.707 & 0.649 & 0.116 & 0.008 \\
+ & CatBoost & 0.872 & 0.703 & 0.651 & 0.116 & 0.009 \\
+\midrule
+\multirow{5}{*}{RAV} & Logistic regr. & 0.564 & 0.265 & 0.387 & 0.172 & 0.006 \\
+ & Random forest & 0.588 & 0.289 & 0.392 & 0.170 & 0.005 \\
+ & XGBoost & 0.604 & 0.305 & 0.394 & 0.169 & 0.004 \\
+ & LightGBM & 0.605 & 0.301 & 0.396 & 0.169 & 0.005 \\
+ & \textbf{CatBoost} & \textbf{0.601} & \textbf{0.302} & \textbf{0.394} & \textbf{0.169} & \textbf{0.005} \\
+\bottomrule
+\multicolumn{7}{l}{\scriptsize ROC-AUC of uncalibrated scores; other metrics after isotonic calibration.}
+\end{tabular}
+\end{table}
+
+\subsection{Final Models and Calibration}
+
+Table~\ref{tab:final} reports the two deployed heads. The RAV head reaches ROC-AUC 0.600 and PR-AUC 0.302 against 0.557 and 0.282 for the follower-only baseline; the paired bootstrap on the experiment run gave a difference of $+0.031$ with a 95\% interval of $+0.021$ to $+0.040$. With a positive rate of 22.6\%, a PR-AUC of 0.302 means that the model's top-ranked posts are about a third more likely to break out than a random post. Isotonic calibration reduced the ECE of the balanced-weight models from 0.148 to 0.008 on the reach label and from 0.261 to 0.009 on the RAV label in experiment E6, and to 0.009 and 0.005 for the final deployed models (Fig.~\ref{fig:calibration}). Calibration barely changes ranking, with ROC-AUC moving by less than 0.001, but it changes the meaning of the numbers: before calibration the RAV model reported an average breakout probability of about 48\% for a population in which 23\% of posts break out.
+
+\begin{table}[!t]
+\centering
+\caption{Deployed Models vs Follower-Only Logistic Baseline (User-Disjoint Test Set, $n = 22{,}550$)}
+\label{tab:final}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Head} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{ECE} \\
+\midrule
+Reach, CatBoost & 0.872 & 0.703 & 0.592 & 0.723 & 0.651 & 0.009 \\
+Reach, followers & 0.872 & 0.716 & 0.598 & 0.711 & 0.649 & 0.007 \\
+\midrule
+RAV, CatBoost & 0.600 & 0.302 & 0.253 & 0.893 & 0.394 & 0.005 \\
+RAV, followers & 0.557 & 0.282 & 0.245 & 0.936 & 0.389 & 0.027 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{fig4_calibration.png}
+\caption{Reliability diagrams on the user-disjoint test set before and after isotonic calibration (experiment E6). (a) Original label. (b) RAV label.}
+\label{fig:calibration}
+\end{figure*}
+
+\subsection{Most Important Features}
+
+Table~\ref{tab:features} lists the ten most important features of each deployed model, measured by CatBoost's prediction-value-change importance and normalized to sum to 100. For the reach head, follower count and follower growth rate account for 97.5\% of the total, and no other feature exceeds 1.4\%. For the RAV head, follower count still ranks first with 40.6\%, which reflects variation \emph{within} a follower decile: the strata compare a post with others in the same tenth of the audience distribution, but a decile still spans a wide range of follower counts. The rest of the importance is spread across content length, sentiment, toxicity, account age, platform and media type, each contributing 3\% to 5\%. This pattern, many small contributions instead of one dominant variable, is consistent with the modest overall ROC-AUC and with the advantage of boosting over linear models.
+
+\begin{table}[!t]
+\centering
+\caption{Top 10 Features of the Deployed Models (Importance, \%)}
+\label{tab:features}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rlrlr}
+\toprule
+\textbf{\#} & \multicolumn{2}{c}{\textbf{RAV head}} & \multicolumn{2}{c}{\textbf{Reach head}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Feature & \% & Feature & \% \\
+\midrule
+1 & Follower count & 40.6 & Follower count & 85.9 \\
+2 & Follower growth rate & 8.9 & Follower growth rate & 11.7 \\
+3 & Negative sentiment & 5.0 & Verified account & 1.3 \\
+4 & Content length & 4.8 & Account age & 0.4 \\
+5 & Positive sentiment & 4.7 & Content length & 0.2 \\
+6 & Account age & 4.6 & Neutral sentiment & 0.2 \\
+7 & Toxicity score & 4.5 & Negative sentiment & 0.1 \\
+8 & Platform & 3.6 & Toxicity score & 0.1 \\
+9 & Neutral sentiment & 3.3 & Positive sentiment & 0.1 \\
+10 & Media type & 3.0 & Sentiment category & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Planner Audit}
+
+When the ungated planner searched the 3{,}220 lever combinations, it promised an average improvement of 6.3 percentage points in breakout probability, and 65\% of posts were promised more than 5 points. The held-out outcomes did not support these promises (Fig.~\ref{fig:planner}). Posts whose actual settings the model rated most favourable (top quintile) had a predicted breakout rate of 26.7\% and a realized rate of 24.1\%. Posts with the least favourable settings had a predicted rate of 21.5\% and a realized rate of 24.9\%. The predicted gap of $+5.2$ points turned into a realized gap of $-0.8$ points, with a 95\% interval of $-5.0$ to $+3.7$. The chi-square tests agreed: none of the four levers was associated with the RAV label on the training data ($p = 0.891$ for hour, $0.279$ for day of week, $0.483$ for media type and $0.859$ for hashtag count, all well above $\alpha = 0.0125$). The deployed planner therefore recommends no change for any post in this dataset and explains why.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_planner_audit.png}
+\caption{Optimizer's curse in the ungated what-if planner. Predicted breakout rates (blue) separate the least and most favourable settings by 5.2 points; realized rates (orange) do not.}
+\label{fig:planner}
+\end{figure}
+
+% =====================================================================
+\section{System Architecture, DevOps Pipeline and Reproducibility}
+\label{sec:devops}
+
+A research result is only as trustworthy as the process that produced it, so the study is delivered as a deployed system whose pipeline re-checks the main claims on every change. Fig.~\ref{fig:architecture} shows its architecture.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=3pt, align=center, fill=white, minimum height=1.15cm, text width=3.0cm},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  lab/.style={font=\scriptsize, text=gray!35!black, align=center}
+]
+% runtime
+\node[box] (browser) {\textbf{Browser}\\user};
+\node[box, right=0.9cm of browser] (fe) {\textbf{frontend}\\Angular 22 on nginx\\port 80};
+\node[box, right=0.9cm of fe] (php) {\textbf{backend-php}\\PHP 8.4 REST API\\SQLite (users, records)};
+\node[box, right=0.9cm of php] (ml) {\textbf{ml-service}\\Python, gunicorn\\CatBoost .cbm models};
+\draw[arr] (browser) -- node[lab, above]{HTTP} (fe);
+\draw[arr] (fe) -- node[lab, above]{/api/*} (php);
+\draw[arr] (php) -- node[lab, above]{internal} node[lab, below]{token} (ml);
+\begin{scope}[on background layer]
+\node[draw, dashed, rounded corners=4pt, fit=(fe)(php)(ml), inner sep=0.3cm, label={[lab, anchor=south west]north west:Docker Compose, bridge network \texttt{virality-net} on AWS EC2 (t3.small, Ubuntu 24.04)}] (host) {};
+\end{scope}
+% CI/CD
+\node[box, below=1.6cm of fe] (gh) {\textbf{GitHub}\\main, develop, feature/*};
+\node[box, right=0.9cm of gh, text width=3.4cm] (ci) {\textbf{GitHub Actions}\\backend-ci, frontend-ci\\integration-e2e (gate)};
+\node[box, right=0.9cm of ci] (ans) {\textbf{Ansible}\\inventory of containers\\install\_monitoring.yml};
+\draw[arr] (gh) -- node[lab, above]{push} (ci);
+\draw[arr] (ci.north) -- node[lab, right]{deploy if E2E passes} (ci.north |- host.south);
+\draw[arr] (ans.north) -- node[lab, right]{docker exec} (ans.north |- host.south);
+\end{tikzpicture}
+\caption{System architecture. Only the PHP API is reachable through the web server; the model service is internal to the Docker network.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Multi-Technology Architecture}
+
+The application has three services. The \emph{frontend} is an Angular single-page application served by nginx, which also forwards every \texttt{/api/} request to the backend, so the browser talks to a single origin. The \emph{backend} is a PHP~8.4 REST API that owns all application logic: input validation against the model card's schema, the feature engineering of \eqref{eq:sentiment}, isotonic calibration, decision thresholds, SHAP formatting, the evidence-gated planner, user registration and login with hashed bearer tokens, a catalog of 300 real test posts with their true outcomes, and saved prediction records. The \emph{ml-service} is a small Python service whose only job is to load the two trained CatBoost models and return raw scores and SHAP values for a prepared feature matrix. It is not exposed outside the Docker network and accepts requests only with a shared internal token. This split keeps the trained models in the language they were built in, while the web application follows the PHP stack required by the project.
+
+\subsection{Testing and Training-Serving Parity}
+
+The backend is checked with \texttt{php -l} on every file, PHPStan at level 8, and 26 PHPUnit tests covering validation, feature engineering, calibration, the planner, authentication, record isolation between users, catalog access, routing and CORS. Because preprocessing and calibration are implemented in PHP for serving and in Python for training, the Python code exports reference fixtures and the PHP test suite must reproduce them: feature rows to within $10^{-12}$, calibration outputs to within $10^{-12}$ of \texttt{numpy.interp}, and complete prediction and planner responses, computed through the live model service, to within $10^{-9}$. The model service has its own tests, including an ML quality gate that fails if test ROC-AUC drops more than 0.03 below the model card, if ECE exceeds 0.05, if the RAV model stops beating the follower-only baseline, or if the RAV label becomes associated with audience size. The Angular application is checked with ESLint, the TypeScript compiler and unit tests.
+
+\subsection{Continuous Integration and Delivery}
+
+Three GitHub Actions workflows automate these checks. \texttt{backend-ci} runs only when backend or model-service files change; it validates the Composer lock file, installs dependencies, runs the syntax check, static analysis and PHPUnit on PHP~8.3 and 8.4, archives a production build, and runs the model-service tests and quality gate. \texttt{frontend-ci} runs only when frontend files change and lints, tests and builds the Angular application. Path filters keep the two pipelines independent, so a failing frontend change cannot mark the backend as broken or vice versa. \texttt{integration-e2e} runs on every push to the \texttt{main} and \texttt{develop} branches. It builds all three images, starts them with Docker Compose, waits for their health checks, and runs an end-to-end suite over real HTTP: registration and login, catalog browsing, a prediction that must equal the research reference, rejection of leaked outcome fields, the planner, saving and deleting records with isolation between users, CORS rules, and a check that the model service is not published to the host. A deployment job depends on this suite and runs only if every test passes. The repository follows a \texttt{main}, \texttt{develop} and \texttt{feature/*} branching model.
+
+\subsection{Containerization, Cloud Deployment and Configuration}
+
+Each service has its own Dockerfile and \texttt{.dockerignore}. The backend image is built in two stages, with Composer dependencies installed in a separate stage, and runs on PHP~8.4 with Apache; the model service runs under gunicorn as a non-root user; the frontend is compiled with Node~24 and served by nginx. Images carry the semantic version tag \texttt{1.0.0}. A single \texttt{compose.yaml} starts the stack on a custom bridge network, reads configuration from an environment file and orders start-up by health checks. The system runs on an AWS EC2 \texttt{t3.small} instance with Ubuntu~24.04 in the Mumbai region. Its security group opens only SSH, restricted to the administrator's address, and HTTP and HTTPS; the API and model-service ports remain closed, since all traffic enters through nginx. Ansible manages the running containers through the Docker connection plugin. An inventory groups the three containers, and the playbook \texttt{install\_monitoring.yml} installs and verifies diagnostic tools (curl, htop and net-tools) with each image's own package manager and checks that each service still answers. On the deployed system the first run reported one change per container and the second run reported none, which confirms that the playbook is idempotent.
+
+\subsection{Reproducibility}
+
+The repository contains the dataset, its SHA-256 hash, the training and experiment scripts with fixed random seeds, the results in JSON form, the trained models and a model card that records the protocol, hyperparameters, calibration curves, metrics and library versions. Running the pipeline scripts in order regenerates every table and figure in this paper, and the continuous integration pipeline re-verifies the deployed models' accuracy, calibration and novelty claims on every change.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The first finding of this study is negative but, we believe, useful. A virality model with a ROC-AUC of 0.874 looks like a success, and a reader who compares it with a random baseline of 0.5 would conclude that it has learned a great deal about what makes posts spread. Compared with the right baseline, a single variable describing the author, it has learned almost nothing about the posts. The ablation, the bootstrap interval of $-0.0002$ to $+0.0004$ and the five model families all tying on the original label point in the same direction. The practical lesson is that a reported accuracy figure for virality prediction means little until the follower-only baseline is reported next to it, and that the label definition deserves as much scrutiny as the model.
+
+The second finding concerns the label itself. The share of posts labelled viral fell by more than half between the earliest and latest measurement windows. Any model trained on that label is partly learning when a post was measured, and any feature that happens to be correlated with measurement age, such as the time of day at which data were collected, can look predictive without having any causal role. The RAV construction removes this problem by comparing each post only with posts measured at a similar age, and it does the same for platform and audience size. Its effect on the label is visible directly: the share of RAV-viral posts is flat across measurement windows, platforms and almost all follower deciles.
+
+Once reach is removed, the remaining signal is small. A ROC-AUC of 0.600 would be disappointing in many applications, and we do not want to oversell it. It is, however, a measurement of something the original model never measured: how much the observable properties of a post shift its chances relative to comparable posts. The improvement over the follower-only baseline is about 0.03 to 0.04 in ROC-AUC, the confidence intervals exclude zero, and the three boosting libraries reach almost exactly the same value independently. We read this as evidence of a real but weak content effect, which is consistent with what network studies have suggested about the large role of chance and social dynamics in popularity. For a creator, the honest message is that the post matters a little, the account matters a lot, and a large part of the outcome is not predictable before publication.
+
+The importance profile of the RAV model also tells us where the stratification is incomplete. Follower count remains the most important single input because the strata use deciles, and within the smallest decile, where many posts have a viral coefficient of zero, the label rate is only 8.8\% instead of about 25\%. Finer strata or a continuous adjustment for audience size would reduce this residual effect, at the cost of fewer posts per stratum. We chose deciles as a balance between bias and variance, and the remaining effect is visible and reported rather than hidden.
+
+Calibration turned out to matter more for users than for metrics. Ranking quality was almost unchanged by isotonic regression, but the meaning of the numbers changed completely. Before calibration, the RAV model told an average user that their post had close to a coin-flip chance of breaking out, in a population where fewer than one in four posts do. A user who acted on such numbers would be repeatedly disappointed. After calibration, a stated 30\% means about 30\%, which is the minimum requirement for a probability that is shown to a person.
+
+The planner audit shows how a model can be accurate enough to rank posts and still give harmful advice. The ungated planner always found a better-looking combination of settings, and on average it promised more than six points of improvement. Those promises were produced by the search itself, which selects whichever combination's estimate happens to be most inflated, and the held-out outcomes showed no benefit. Testing each lever against the training data before allowing it to change was a simple safeguard that caught the problem. In this dataset no lever passed the test, so the deployed planner gives no recommendation and explains why. This is less satisfying for a user than a confident suggestion, but it is the only answer the data support.
+
+Finally, building the system changed the research. The parity tests between the PHP and Python implementations caught differences that a notebook would never reveal, such as the way floating-point values were stored in the database, and the quality gate in the pipeline means that a future change to the data or the code that silently weakens the novelty claim will fail the build instead of reaching users. Treating the study's claims as tests, rather than as numbers in a report, is perhaps the most transferable practice in this project.
+
+% =====================================================================
+\section{Limitations}
+\label{sec:limitations}
+
+Several limitations qualify these results. The study uses one public dataset whose collection process is not fully documented, and some of its properties, such as negative sentiment probabilities and a third of posts with a viral coefficient of exactly zero, suggest that parts of it may be simulated or heavily processed. The findings should therefore be checked on data collected directly from platform APIs before they are generalized. The viral coefficient is defined by the dataset author, and a different engagement measure might change the size of the reach confound. The RAV strata use follower deciles and five measurement windows; this leaves a residual audience effect within deciles and cannot remove confounders that are not recorded, such as paid promotion, the content of images and videos, or the author's past performance. The features describe the post only through metadata and sentiment scores, so content signals that require reading the text or viewing the media are not represented. The planner audit is observational: it compares posts that happened to have different settings and does not replace a randomized experiment, which is the only reliable way to measure the effect of posting time or format. The deployment is a single small cloud instance with a SQLite database, which is adequate for a research prototype but not for production traffic, and automatic deployment from the pipeline additionally requires repository secrets and network access that were not enabled for this study.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper set out to understand what a typical pre-publication virality classifier learns, and found that on a 150{,}000-post multi-platform dataset it learns audience size. A follower-only logistic regression matches the 19-feature CatBoost model, all five model families tie on the original label, and the label also depends strongly on how long after posting engagement was measured. These findings do not mean that virality prediction is impossible, but they do mean that its usual evaluation, accuracy against chance on a single global threshold with a random split, can hide the fact that nothing about the post is being predicted.
+
+The paper proposes Reach-Adjusted Virality as a simple alternative: a post counts as viral only if it beats three out of four comparable posts, with the same platform, similar audience and similar measurement age. The RAV label is balanced across all three of these factors by construction, and a calibrated CatBoost model predicts it better than a follower-only baseline (ROC-AUC 0.600 against 0.557) with an expected calibration error of 0.005. Gradient-boosted trees outperform random forests and logistic regression on this target, which is consistent with a weak signal made of many small interactions. The paper also shows that a ``what-if'' planner built on such a model falls into the optimizer's curse, promising five points of improvement that do not materialize, and that a statistical gate on each lever prevents this.
+
+Beyond the research results, the study contributes a reproducible and deployed implementation: a PHP REST API and Angular interface backed by a containerized model service, three continuous integration pipelines that test the backend, the frontend and the full system, quality gates that re-check accuracy, calibration and the novelty claim on every change, deployment with Docker Compose on AWS EC2, and configuration with Ansible. Future work should test the RAV construction on data collected directly from platforms, replace deciles with a continuous adjustment for audience size, add features from the text and media themselves, and measure the effect of posting decisions with randomized experiments instead of observational comparisons. The broader lesson is that a virality score is only meaningful if it is compared with the right baseline, measured on a label that controls for reach and timing, and expressed as a calibrated probability.
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
