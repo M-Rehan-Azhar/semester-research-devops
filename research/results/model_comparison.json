@@ -1,0 +1,228 @@
+{
+ "protocol": {
+  "split": "user-disjoint 70/15/15",
+  "sizes": {
+   "train": 105063,
+   "validation": 22387,
+   "test": 22550
+  },
+  "calibration": "isotonic on validation",
+  "threshold": "max F1 on calibrated validation",
+  "early_stopping": "10% inner slice of train (boosted models)"
+ },
+ "heads": {
+  "reach": {
+   "models": {
+    "Logistic Regression": {
+     "roc_auc": 0.871586707996367,
+     "pr_auc": 0.7040560354483602,
+     "accuracy": 0.8147671840354768,
+     "precision": 0.6015818858560794,
+     "recall": 0.7069436850738108,
+     "f1": 0.6500209467951403,
+     "brier": 0.11636622085258466,
+     "ece": 0.007899553520568956,
+     "threshold": 0.3333333333333333,
+     "prevalence": 0.24332594235033259,
+     "n": 22550,
+     "roc_auc_raw": 0.8720963973164298,
+     "train_seconds": 0.3
+    },
+    "Random Forest": {
+     "roc_auc": 0.8711174246884751,
+     "pr_auc": 0.7034600184228629,
+     "accuracy": 0.8120620842572062,
+     "precision": 0.5944352033872675,
+     "recall": 0.7164206305813742,
+     "f1": 0.6497520661157025,
+     "brier": 0.11673152677236313,
+     "ece": 0.010979018982414724,
+     "threshold": 0.3333333333333333,
+     "prevalence": 0.24332594235033259,
+     "n": 22550,
+     "roc_auc_raw": 0.8713099700708192,
+     "train_seconds": 23.3
+    },
+    "XGBoost": {
+     "roc_auc": 0.8706872870413305,
+     "pr_auc": 0.705471337956709,
+     "accuracy": 0.8141463414634146,
+     "precision": 0.599203919167177,
+     "recall": 0.7133223983962093,
+     "f1": 0.651302105000416,
+     "brier": 0.11654295772314072,
+     "ece": 0.008302802013237435,
+     "threshold": 0.31675878167152405,
+     "prevalence": 0.24332594235033259,
+     "n": 22550,
+     "roc_auc_raw": 0.8711038118250037,
+     "train_seconds": 0.7
+    },
+    "LightGBM": {
+     "roc_auc": 0.871477078784386,
+     "pr_auc": 0.7065751264953067,
+     "accuracy": 0.8052328159645232,
+     "precision": 0.577980344680245,
+     "recall": 0.739566247494077,
+     "f1": 0.6488647265749921,
+     "brier": 0.11639704225727654,
+     "ece": 0.008154708959588407,
+     "threshold": 0.3333333333333333,
+     "prevalence": 0.24332594235033259,
+     "n": 22550,
+     "roc_auc_raw": 0.8716550713801632,
+     "train_seconds": 0.9
+    },
+    "CatBoost": {
+     "roc_auc": 0.8717963215276536,
+     "pr_auc": 0.7033585457463474,
+     "accuracy": 0.8112638580931264,
+     "precision": 0.5918519623936725,
+     "recall": 0.7227993439037725,
+     "f1": 0.6508040695766327,
+     "brier": 0.1163476749525215,
+     "ece": 0.008993412506818175,
+     "threshold": 0.3368421052631579,
+     "prevalence": 0.24332594235033259,
+     "n": 22550,
+     "roc_auc_raw": 0.8722474739326482,
+     "train_seconds": 5.5
+    }
+   },
+   "ranking": [
+    "CatBoost",
+    "Logistic Regression",
+    "LightGBM",
+    "Random Forest",
+    "XGBoost"
+   ],
+   "bootstrap_best_vs_second": {
+    "best": "CatBoost",
+    "second": "Logistic Regression",
+    "delta": 0.00015107661621838187,
+    "ci_low": -0.0002431013279904193,
+    "ci_high": 0.0005481400354284347,
+    "reps": 1000
+   },
+   "bootstrap_catboost_vs_lightgbm": {
+    "delta": 0.0005924025524850496,
+    "ci_low": 0.00010594045270460596,
+    "ci_high": 0.0010967661442457164,
+    "reps": 1000
+   },
+   "bootstrap_catboost_vs_logistic": {
+    "delta": 0.00015107661621838187,
+    "ci_low": -0.0002431013279904193,
+    "ci_high": 0.0005481400354284347,
+    "reps": 1000
+   }
+  },
+  "rav": {
+   "models": {
+    "Logistic Regression": {
+     "roc_auc": 0.5630405899601709,
+     "pr_auc": 0.2646854904880475,
+     "accuracy": 0.338669623059867,
+     "precision": 0.24473013064071203,
+     "recall": 0.9212382445141066,
+     "f1": 0.38672533618456223,
+     "brier": 0.17185249055523377,
+     "ece": 0.006295430673756301,
+     "threshold": 0.19626168224299065,
+     "prevalence": 0.22634146341463415,
+     "n": 22550,
+     "roc_auc_raw": 0.5638575701753409,
+     "train_seconds": 0.3
+    },
+    "Random Forest": {
+     "roc_auc": 0.5863858129446995,
+     "pr_auc": 0.2887404963628542,
+     "accuracy": 0.3631929046563193,
+     "precision": 0.25024284943335134,
+     "recall": 0.9085031347962382,
+     "f1": 0.3924007785393924,
+     "brier": 0.16971433671102176,
+     "ece": 0.004454854513534977,
+     "threshold": 0.20350109409190373,
+     "prevalence": 0.22634146341463415,
+     "n": 22550,
+     "roc_auc_raw": 0.587499094833426,
+     "train_seconds": 30.9
+    },
+    "XGBoost": {
+     "roc_auc": 0.6030352234229617,
+     "pr_auc": 0.30449436122073276,
+     "accuracy": 0.3922394678492239,
+     "precision": 0.2543273350471294,
+     "recall": 0.872257053291536,
+     "f1": 0.3938254677340882,
+     "brier": 0.1689845770597458,
+     "ece": 0.00441523695467846,
+     "threshold": 0.20831024646759033,
+     "prevalence": 0.22634146341463415,
+     "n": 22550,
+     "roc_auc_raw": 0.6037485250052378,
+     "train_seconds": 1.2
+    },
+    "LightGBM": {
+     "roc_auc": 0.6031539563460848,
+     "pr_auc": 0.3009003478097847,
+     "accuracy": 0.4208869179600887,
+     "precision": 0.25927495006959994,
+     "recall": 0.8393416927899686,
+     "f1": 0.39617145235122764,
+     "brier": 0.16883562917085543,
+     "ece": 0.005233891504220519,
+     "threshold": 0.21896053897978826,
+     "prevalence": 0.22634146341463415,
+     "n": 22550,
+     "roc_auc_raw": 0.6045929185157819,
+     "train_seconds": 0.9
+    },
+    "CatBoost": {
+     "roc_auc": 0.6002145345853591,
+     "pr_auc": 0.3018203083473347,
+     "accuracy": 0.3783592017738359,
+     "precision": 0.25282830523513755,
+     "recall": 0.8932210031347962,
+     "f1": 0.39410442600276624,
+     "brier": 0.16912275409663677,
+     "ece": 0.004460948887060019,
+     "threshold": 0.20756302521008405,
+     "prevalence": 0.22634146341463415,
+     "n": 22550,
+     "roc_auc_raw": 0.6007281941554,
+     "train_seconds": 33.7
+    }
+   },
+   "ranking": [
+    "LightGBM",
+    "XGBoost",
+    "CatBoost",
+    "Random Forest",
+    "Logistic Regression"
+   ],
+   "bootstrap_best_vs_second": {
+    "best": "LightGBM",
+    "second": "XGBoost",
+    "delta": 0.0008443935105441058,
+    "ci_low": -0.0033199723936745695,
+    "ci_high": 0.004957067031863449,
+    "reps": 1000
+   },
+   "bootstrap_catboost_vs_lightgbm": {
+    "delta": -0.003864724360381877,
+    "ci_low": -0.008923342152446237,
+    "ci_high": 0.0013751552652003576,
+    "reps": 1000
+   },
+   "bootstrap_catboost_vs_logistic": {
+    "delta": 0.036870623980059136,
+    "ci_low": 0.02770039483664858,
+    "ci_high": 0.045967020630479735,
+    "reps": 1000
+   }
+  }
+ },
+ "runtime_seconds": 131.6
+}
