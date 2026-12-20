@@ -1,0 +1,35 @@
+{
+    "name": "rehan-azhar/virality-backend",
+    "description": "PHP REST API for the Reach-Adjusted Virality (RAV) research platform: users, records, catalog, validation, feature engineering, calibration and the evidence-gated posting planner.",
+    "type": "project",
+    "license": "MIT",
+    "authors": [{"name": "Muhammad Rehan Azhar", "role": "232074"}],
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*",
+        "ext-pdo": "*",
+        "ext-pdo_sqlite": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {"App\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"App\\Tests\\": "tests/"}
+    },
+    "scripts": {
+        "serve": ["Composer\\Config::disableProcessTimeout", "@php -S 127.0.0.1:8000 -t public public/index.php"],
+        "lint": "@php bin/lint.php",
+        "stan": "phpstan analyse --memory-limit=1G --no-progress",
+        "test": "phpunit",
+        "test:integration": "phpunit --testsuite integration",
+        "check": ["@lint", "@stan", "@test"]
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    }
+}
