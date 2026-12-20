@@ -1,0 +1,5 @@
+# Tests and lint for ml-service (not installed in the runtime image).
+-r requirements.txt
+pytest==9.1.1
+scikit-learn==1.9.1
+ruff==0.17.8

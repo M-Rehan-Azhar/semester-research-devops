@@ -1,0 +1,55 @@
+# Whole platform, one command:   docker compose up -d --build
+#   UI  http://localhost:4200     PHP API  http://localhost:8000/api/health
+# Configuration comes from .env (copy .env.example). ml-service is internal only.
+name: virality-232074
+
+services:
+  ml-service:
+    build: ./ml-service
+    image: virality-ml-service:${APP_VERSION:-1.0.0}
+    environment:
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:?set ML_SERVICE_TOKEN in .env}
+    expose:
+      - "5001"
+    networks: [virality-net]
+    restart: unless-stopped
+
+  backend-php:
+    build:
+      context: ./backend-php
+      additional_contexts:
+        models: ./ml-service/models
+        dataset: ./dataset
+    image: virality-backend-php:${APP_VERSION:-1.0.0}
+    environment:
+      ML_SERVICE_URL: http://ml-service:5001
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:?set ML_SERVICE_TOKEN in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      TOKEN_TTL_HOURS: ${TOKEN_TTL_HOURS:-24}
+    ports:
+      - "${BACKEND_PORT:-8000}:80"
+    volumes:
+      - backend-data:/var/www/html/var
+    networks: [virality-net]
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: virality-frontend:${APP_VERSION:-1.0.0}
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    networks: [virality-net]
+    depends_on:
+      backend-php:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  virality-net:
+    driver: bridge
+
+volumes:
+  backend-data:

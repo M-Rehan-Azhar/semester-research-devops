@@ -1,0 +1,8 @@
+vendor
+var/*
+!var/.gitkeep
+.env
+.phpunit.result.cache
+tests/fixtures/reference_responses.json
+*.log
+.git
