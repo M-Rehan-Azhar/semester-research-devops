@@ -109,7 +109,7 @@ final class AuthService
         return ['token' => $token, 'token_type' => 'Bearer', 'expires_at' => $expires, 'user' => $user];
     }
 
-    /** @return array<string, mixed>|null */
+    /** @return array<string, mixed>|null ***/
     private function findByEmail(string $email): ?array
     {
         $stmt = $this->db->pdo->prepare('SELECT * FROM users WHERE email = ?');
